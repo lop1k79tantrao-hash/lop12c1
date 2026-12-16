@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Tra Cứu & Phân Tích Điểm Thi Thử Lần 1 - Lớp 12C1</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#091B33',
+              800: '#0F294A',
+              700: '#163A66',
+            },
+            brand: {
+              600: '#2563EB',
+              700: '#1D4ED8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F3F6FA;
+      color: #1E293B;
+    }
+
+    /* Tùy chỉnh thanh cuộn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+
+    /* Hiệu ứng rung khi nhập sai mật khẩu */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* Định dạng khi in Phiếu Báo Điểm */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #studentModal, #studentModal * {
+        visibility: visible !important;
+      }
+      #studentModal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      #studentModalContent {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 12px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- =========================================================
+       MÀN HÌNH KHÓA TRANG / ĐĂNG NHẬP (LOGIN GATE)
+       ========================================================= -->
+  <div id="loginGate" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#091B33] via-[#0F294A] to-[#1E3A8A] p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden">
+      <!-- Header thẻ đăng nhập -->
+      <div class="bg-[#0F294A] px-6 py-7 text-center text-white relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-blue-500/10"></div>
+        <div class="absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-blue-400/10"></div>
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center mb-3 shadow-inner">
+          <svg class="w-8 h-8 text-blue-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-300 mb-1">Hệ thống dữ liệu học đường</p>
+        <h1 class="text-lg sm:text-xl font-extrabold leading-snug tracking-tight">
+          CỔNG TRA CỨU &amp; PHÂN TÍCH ĐIỂM THI THỬ LẦN 1 - LỚP 12C1
+        </h1>
+      </div>
+
+      <!-- Form nhập mật khẩu -->
+      <div class="p-6 sm:p-7">
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="accessPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Mật khẩu truy cập lớp học
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="accessPassword"
+                autocomplete="off"
+                placeholder="Nhập mật khẩu lớp (VD: 12c1)..."
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 pr-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition"
+              />
+              <button
+                type="button"
+                onclick="togglePasswordVisibility()"
+                title="Hiện / Ẩn mật khẩu"
+                class="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-700 transition"
+              >
+                <svg id="eyeIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="eyeIconClosed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thông báo lỗi -->
+          <div id="loginError" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700 flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Mật khẩu không chính xác! Vui lòng nhập đúng mật khẩu lớp <strong>12c1</strong>.</span>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.99] px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            <span>Mở khóa &amp; Xem bảng điểm</span>
+          </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Sĩ số dữ liệu: <strong class="text-slate-700">49 học sinh</strong></span>
+          <span>Kỳ thi: <strong class="text-slate-700">Thử TN THPT Lần 1</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GIAO DIỆN CHÍNH CỦA ỨNG DỤNG (MAIN APP)
+       ========================================================= -->
+  <div id="mainApp" class="hidden flex-1 flex flex-col">
+
+    <!-- Thanh điều hướng trên cùng (Top Header) -->
+    <header class="bg-[#0F294A] text-white shadow-lg sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-base shadow-inner shrink-0">
+            12C1
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight">
+                CỔNG TRA CỨU &amp; PHÂN TÍCH ĐIỂM THI THỬ LẦN 1
+              </h1>
+              <span class="hidden md:inline-flex items-center rounded-full bg-blue-500/20 border border-blue-400/30 px-2.5 py-0.5 text-[11px] font-semibold text-blue-200">
+                49 Học sinh
+              </span>
+            </div>
+            <p class="text-xs text-slate-300">Kỳ thi thử Tốt nghiệp THPT • Dữ liệu chuẩn hóa &amp; Phổ điểm Bộ GD&amp;ĐT</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            onclick="exportFilteredCSV()"
+            class="rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-2 text-xs font-semibold text-white transition flex items-center gap-1.5"
+            title="Xuất danh sách đang hiển thị ra file CSV"
+          >
+            <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="hidden sm:inline">Xuất CSV</span>
+          </button>
+
+          <button
+            onclick="handleLogout()"
+            class="rounded-xl bg-rose-600/90 hover:bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition flex items-center gap-1.5"
+            title="Khóa trang và quay lại màn hình đăng nhập"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Đăng xuất / Khóa trang</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh Tabs điều hướng phân hệ -->
+      <div class="bg-[#091B33] border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar gap-1.5 py-2">
+          <button
+            id="tabBtn-lookup"
+            onclick="switchTab('lookup')"
+            class="tab-btn whitespace-nowrap rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-[#2563EB] text-white shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span>1. Tra cứu &amp; Bảng điểm lớp</span>
+          </button>
+
+          <button
+            id="tabBtn-distribution"
+            onclick="switchTab('distribution')"
+            class="tab-btn whitespace-nowrap rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>2. Thống kê Phổ điểm từng môn (Bộ GD&amp;ĐT)</span>
+          </button>
+
+          <button
+            id="tabBtn-dashboard"
+            onclick="switchTab('dashboard')"
+            class="tab-btn whitespace-nowrap rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+            </svg>
+            <span>3. Tổng quan &amp; Đánh giá năng lực lớp</span>
+          </button>
+
+          <button
+            id="tabBtn-tools"
+            onclick="switchTab('tools')"
+            class="tab-btn whitespace-nowrap rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <span>4. So sánh HS &amp; Dự báo điểm THPT</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nội dung chính từng Tab -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- =========================================================
+           TAB 1: TRA CỨU & BẢNG ĐIỂM LỚP
+           ========================================================= -->
+      <section id="tab-lookup" class="tab-panel space-y-5">
+        <!-- Khu vực tìm kiếm & Bộ lọc -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#0F294A]">Tra cứu kết quả học tập từng học sinh</h2>
+              <p class="text-xs text-slate-500">Bấm vào tên học sinh hoặc nút <span class="font-semibold text-blue-600">"Phiếu điểm"</span> để xem biểu đồ radar, phân vị và nhận xét chi tiết.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="filterResultCount" class="inline-flex items-center rounded-xl bg-blue-50 border border-blue-200 px-3 py-1.5 text-xs font-bold text-blue-800">
+                Hiển thị: 49 / 49 học sinh
+              </span>
+              <button
+                onclick="resetFilters()"
+                class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition"
+              >
+                Đặt lại bộ lọc
+              </button>
+              <button
+                onclick="exportFilteredCSV()"
+                class="rounded-xl bg-[#0F294A] hover:bg-[#163A66] px-3.5 py-1.5 text-xs font-semibold text-white transition flex items-center gap-1.5"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Xuất CSV đang lọc</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ô tìm kiếm + các bộ lọc -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <!-- Tìm kiếm -->
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Tìm kiếm nhanh</label>
+              <div class="relative">
+                <input
+                  type="text"
+                  id="searchInput"
+                  oninput="applyFilters()"
+                  placeholder="Nhập Họ tên (có/không dấu), SBD hoặc Ngày sinh..."
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Lọc xếp loại -->
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Xếp loại học lực</label>
+              <select id="filterRank" onchange="applyFilters()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none">
+                <option value="ALL">Tất cả xếp loại</option>
+                <option value="GIOI">Giỏi (ĐTB ≥ 8.0)</option>
+                <option value="KHA">Khá (6.5 – &lt; 8.0)</option>
+                <option value="TB">Trung bình (5.0 – &lt; 6.5)</option>
+                <option value="YEU">Yếu (ĐTB &lt; 5.0)</option>
+              </select>
+            </div>
+
+            <!-- Lọc mã tổ hợp -->
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Mã tổ hợp</label>
+              <select id="filterToHop" onchange="applyFilters()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none">
+                <option value="ALL">Tất cả tổ hợp</option>
+                <option value="1">Tổ hợp 1 (Toán-Sử-Anh)</option>
+                <option value="2">Tổ hợp 2 (Toán-Lý-Anh)</option>
+                <option value="3">Tổ hợp 3 (Toán-Hóa-Anh)</option>
+                <option value="4">Tổ hợp 4 (Toán-Sinh-Anh)</option>
+                <option value="9">Tổ hợp 9 (Toán-Lý-Sử)</option>
+                <option value="16">Tổ hợp 16 (Toán-Lý-Hóa)</option>
+                <option value="22">Tổ hợp 22 (Toán-Hóa-Sinh)</option>
+                <option value="NULL">Chưa gắn mã tổ hợp</option>
+              </select>
+            </div>
+
+            <!-- Lọc môn dự thi -->
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Môn dự thi</label>
+              <select id="filterSubject" onchange="applyFilters()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none">
+                <option value="ALL">Tất cả môn</option>
+                <option value="TOAN">Có điểm Toán (49)</option>
+                <option value="LY">Có điểm Vật lý (32)</option>
+                <option value="HOA">Có điểm Hóa học (23)</option>
+                <option value="T_ANH">Có điểm Tiếng Anh (21)</option>
+                <option value="SU">Có điểm Lịch sử (10)</option>
+                <option value="SINH">Có điểm Sinh học (8)</option>
+              </select>
+            </div>
+
+            <!-- Lọc trạng thái cảnh báo -->
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Trạng thái cảnh báo</label>
+              <select id="filterAlert" onchange="applyFilters()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="HAS_UNDER_5">Có ít nhất 1 môn &lt; 5.0</option>
+                <option value="ALL_ABOVE_5">Tất cả môn thi ≥ 5.0</option>
+                <option value="MISSING_EXAM">Thi chưa đủ 3 môn (2 môn)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Thanh sắp xếp -->
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="font-semibold text-slate-500 mr-1">Sắp xếp theo:</span>
+              <button onclick="setSort('stt')" data-sort="stt" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-blue-600 text-white">STT (1–49)</button>
+              <button onclick="setSort('ten')" data-sort="ten" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tên A → Z</button>
+              <button onclick="setSort('tb_desc')" data-sort="tb_desc" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Điểm TB ↓</button>
+              <button onclick="setSort('tong_desc')" data-sort="tong_desc" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tổng điểm ↓</button>
+              <button onclick="setSort('TOAN')" data-sort="TOAN" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Toán ↓</button>
+              <button onclick="setSort('LY')" data-sort="LY" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Lý ↓</button>
+              <button onclick="setSort('HOA')" data-sort="HOA" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Hóa ↓</button>
+              <button onclick="setSort('T_ANH')" data-sort="T_ANH" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">T.Anh ↓</button>
+              <button onclick="setSort('SU')" data-sort="SU" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Sử ↓</button>
+              <button onclick="setSort('SINH')" data-sort="SINH" class="sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Sinh ↓</button>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              * Môn Văn chưa có dữ liệu trên bảng gốc
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng dữ liệu học sinh -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#0F294A] text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-3 text-center font-bold">STT</th>
+                  <th class="py-3 px-3 font-bold">SBD</th>
+                  <th class="py-3 px-3 font-bold min-w-[175px]">Họ và tên</th>
+                  <th class="py-3 px-2.5 text-center font-bold">Ngày sinh</th>
+                  <th class="py-3 px-2 text-center font-bold">TH</th>
+                  <th class="py-3 px-2 text-center font-bold bg-blue-900/60">Toán</th>
+                  <th class="py-3 px-2 text-center font-bold bg-blue-900/60">Lý</th>
+                  <th class="py-3 px-2 text-center font-bold bg-blue-900/60">Hóa</th>
+                  <th class="py-3 px-2 text-center font-bold bg-blue-900/60">Sinh</th>
+                  <th class="py-3 px-2 text-center font-bold bg-blue-900/60">Sử</th>
+                  <th class="py-3 px-2 text-center font-bold bg-blue-900/60">T.Anh</th>
+                  <th class="py-3 px-2 text-center font-bold">Số môn</th>
+                  <th class="py-3 px-2.5 text-center font-bold">Tổng</th>
+                  <th class="py-3 px-2.5 text-center font-bold">ĐTB</th>
+                  <th class="py-3 px-2 text-center font-bold">Hạng</th>
+                  <th class="py-3 px-3 text-center font-bold">Xếp loại</th>
+                  <th class="py-3 px-3 text-center font-bold">Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                <!-- Render bằng JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="emptyTableState" class="hidden py-12 px-4 text-center">
+            <p class="text-sm font-semibold text-slate-700">Không tìm thấy học sinh nào phù hợp với điều kiện lọc.</p>
+            <p class="text-xs text-slate-500 mt-1">Vui lòng thử từ khóa khác hoặc bấm nút "Đặt lại bộ lọc".</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: THỐNG KÊ PHỔ ĐIỂM TỪNG MÔN (CHUẨN BỘ GD&ĐT)
+           ========================================================= -->
+      <section id="tab-distribution" class="tab-panel hidden space-y-5">
+        <!-- Thanh chọn môn học -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#0F294A]">Báo cáo Phổ điểm Thi thử THPT (Chuẩn Bộ GD&amp;ĐT)</h2>
+              <p class="text-xs text-slate-500">Chọn môn thi hoặc tổ hợp bên dưới để xem biểu đồ phân bố tần số theo bước 0.25 điểm và các chỉ số thống kê chuyên sâu.</p>
+            </div>
+            <span class="inline-flex items-center rounded-xl bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+              Nguồn: Dữ liệu thi thử Lần 1 - 12C1
+            </span>
+          </div>
+
+          <div id="subjectSelectorBar" class="flex flex-wrap gap-2">
+            <!-- Render các nút chọn môn bằng JS -->
+          </div>
+        </div>
+
+        <!-- Khung báo cáo phổ điểm 2 cột chuẩn Bộ GD&ĐT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <!-- Banner tiêu đề báo cáo -->
+          <div class="bg-gradient-to-r from-[#0F294A] via-[#163A66] to-[#1E40AF] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-widest text-blue-200">Sở GD&amp;ĐT • Trường THPT • Lớp 12C1</p>
+              <h3 id="distReportTitle" class="text-base sm:text-xl font-extrabold tracking-tight mt-0.5">
+                PHỔ ĐIỂM THI THỬ TỐT NGHIỆP THPT MÔN TOÁN - LỚP 12C1
+              </h3>
+            </div>
+            <div class="text-right">
+              <span id="distReportBadge" class="inline-block rounded-xl bg-white/15 border border-white/20 px-3 py-1.5 text-xs font-bold">
+                Sĩ số dự thi: 49 học sinh
+              </span>
+            </div>
+          </div>
+
+          <!-- Lưới 2 cột: Trái là Biểu đồ cột phổ điểm, Phải là Bảng thống kê nhanh -->
+          <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Cột trái: Biểu đồ phổ điểm -->
+            <div class="lg:col-span-8 bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 id="distChartSubTitle" class="text-xs sm:text-sm font-bold text-slate-700">
+                  Biểu đồ phân bố điểm số (Thang 10, bước chia 0.25 điểm)
+                </h4>
+                <span class="text-[11px] text-slate-500 font-medium">Số trên đỉnh cột: Số lượng HS</span>
+              </div>
+              <div class="relative w-full h-[320px] sm:h-[360px]">
+                <canvas id="moetHistogramChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Cột phải: Bảng chỉ số tóm tắt kiểu Bộ GD&ĐT -->
+            <div class="lg:col-span-4 rounded-2xl border border-blue-200 overflow-hidden shadow-sm">
+              <div id="distSideCardHeader" class="bg-[#1D4ED8] text-white px-4 py-3 font-extrabold text-sm uppercase tracking-wide text-center">
+                THỐNG KÊ MÔN TOÁN
+              </div>
+              <table class="w-full text-xs sm:text-sm">
+                <tbody id="distSideCardBody" class="divide-y divide-blue-100">
+                  <!-- Render bằng JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bảng chỉ số thống kê chi tiết bên dưới -->
+          <div class="px-4 sm:px-6 pb-6 space-y-6">
+            <div>
+              <h4 id="distDetailTableTitle" class="text-sm sm:text-base font-extrabold text-[#0F294A] uppercase tracking-wide mb-3 flex items-center gap-2">
+                <span class="w-1.5 h-5 rounded-full bg-blue-600 inline-block"></span>
+                CÁC CHỈ SỐ THỐNG KÊ CƠ BẢN
+              </h4>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-[#1E40AF] text-white font-bold">
+                      <th class="py-2.5 px-4">Chỉ số thống kê</th>
+                      <th class="py-2.5 px-4 text-center">Giá trị</th>
+                      <th class="py-2.5 px-4 text-center">Tỷ lệ %</th>
+                      <th class="py-2.5 px-4">Đánh giá &amp; Ghi chú chuyên môn</th>
+                    </tr>
+                  </thead>
+                  <tbody id="distDetailTableBody" class="divide-y divide-slate-200">
+                    <!-- Render bằng JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Top học sinh điểm cao nhất của môn đang chọn -->
+            <div>
+              <h4 id="distTopStudentsTitle" class="text-sm sm:text-base font-extrabold text-[#0F294A] uppercase tracking-wide mb-3 flex items-center gap-2">
+                <span class="w-1.5 h-5 rounded-full bg-emerald-600 inline-block"></span>
+                TOP HỌC SINH ĐIỂM CAO NHẤT MÔN ĐANG CHỌN
+              </h4>
+              <div id="distTopStudentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <!-- Render bằng JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: TỔNG QUAN & ĐÁNH GIÁ NĂNG LỰC LỚP (DASHBOARD)
+           ========================================================= -->
+      <section id="tab-dashboard" class="tab-panel hidden space-y-6">
+        <!-- 4 Thẻ KPI tổng quan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sĩ số lớp 12C1</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-[#0F294A] mt-1">49 <span class="text-sm font-semibold text-slate-500">HS</span></p>
+              <p class="text-xs text-emerald-600 font-medium mt-1.5">45 HS thi 3 môn • 4 HS thi 2 môn</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Điểm TB chung toàn lớp</p>
+              <p id="kpiClassAvg" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">5.52</p>
+              <p id="kpiTotalAvg" class="text-xs text-slate-500 font-medium mt-1.5">Tổng điểm TB: 16.14 điểm</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tỷ lệ Khá &amp; Giỏi</p>
+              <p id="kpiGoodRate" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">12.2%</p>
+              <p id="kpiGoodCount" class="text-xs text-slate-500 font-medium mt-1.5">1 Giỏi (2.0%) • 5 Khá (10.2%)</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cần phụ đạo / Cảnh báo</p>
+              <p id="kpiAlertCount" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">35 <span class="text-sm font-semibold text-slate-500">HS</span></p>
+              <p id="kpiWeakCount" class="text-xs text-rose-600 font-medium mt-1.5">13 HS xếp loại Yếu (ĐTB &lt; 5.0)</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hàng biểu đồ 1: So sánh 6 môn & Cơ cấu xếp loại -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90">
+            <h3 class="text-sm sm:text-base font-bold text-[#0F294A]">So sánh Điểm TB, Trung vị &amp; Điểm cao nhất giữa 6 môn</h3>
+            <p class="text-xs text-slate-500 mb-3">Đánh giá tương quan độ khó và mặt bằng năng lực từng bộ môn của lớp 12C1</p>
+            <div class="relative w-full h-[290px]">
+              <canvas id="subjectCompareChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90">
+            <h3 class="text-sm sm:text-base font-bold text-[#0F294A]">Cơ cấu Xếp loại học lực lớp 12C1</h3>
+            <p class="text-xs text-slate-500 mb-3">Phân chia theo Điểm trung bình các môn đã dự thi (N = 49)</p>
+            <div class="relative w-full h-[290px] flex items-center justify-center">
+              <canvas id="rankDoughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hàng biểu đồ 2: Phân bố tổng điểm & Thống kê theo mã tổ hợp -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90">
+            <h3 class="text-sm sm:text-base font-bold text-[#0F294A]">Phân bố Tổng điểm các môn dự thi</h3>
+            <p class="text-xs text-slate-500 mb-3">Nhóm tập trung đông nhất ở khoảng 15.0 đến dưới 18.0 điểm (40.8%)</p>
+            <div class="relative w-full h-[270px]">
+              <canvas id="totalScoreBarChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90">
+            <h3 class="text-sm sm:text-base font-bold text-[#0F294A]">Thống kê năng lực theo Mã tổ hợp đăng ký</h3>
+            <p class="text-xs text-slate-500 mb-3">So sánh sĩ số và Điểm TB chung của từng nhóm tổ hợp trong lớp</p>
+            <div class="relative w-full h-[270px]">
+              <canvas id="toHopBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vinh danh Top 10 & Danh sách cần phụ đạo khẩn cấp -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Top 10 xuất sắc -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-700 to-teal-600 px-5 py-3.5 text-white flex items-center justify-between">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold">BẢNG VÀNG TOP 10 HỌC SINH XUẤT SẮC</h3>
+                <p class="text-[11px] text-emerald-100">Xếp hạng theo Điểm trung bình các môn dự thi</p>
+              </div>
+              <span class="rounded-lg bg-white/20 px-2.5 py-1 text-xs font-bold">Top 10 / 49</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500 font-bold">
+                    <th class="py-2.5 px-3 text-center">Hạng</th>
+                    <th class="py-2.5 px-3">Họ và tên</th>
+                    <th class="py-2.5 px-2 text-center">TH</th>
+                    <th class="py-2.5 px-2 text-center">Tổng</th>
+                    <th class="py-2.5 px-3 text-center">ĐTB</th>
+                  </tr>
+                </thead>
+                <tbody id="top10TableBody" class="divide-y divide-slate-100">
+                  <!-- Render bằng JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Danh sách cần phụ đạo khẩn cấp -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+            <div class="bg-gradient-to-r from-rose-700 to-red-600 px-5 py-3.5 text-white flex items-center justify-between">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold">DANH SÁCH CẦN PHỤ ĐẠO KHẨN CẤP</h3>
+                <p class="text-[11px] text-rose-100">Học sinh xếp loại Yếu (ĐTB &lt; 5.0) &amp; các môn dưới trung bình</p>
+              </div>
+              <span id="remedialBadgeCount" class="rounded-lg bg-white/20 px-2.5 py-1 text-xs font-bold">13 HS</span>
+            </div>
+            <div class="overflow-x-auto max-h-[430px] overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500 font-bold">
+                  <tr>
+                    <th class="py-2.5 px-3">Họ và tên</th>
+                    <th class="py-2.5 px-2 text-center">ĐTB</th>
+                    <th class="py-2.5 px-3">Môn dưới 5.0 cần kéo điểm</th>
+                  </tr>
+                </thead>
+                <tbody id="remedialTableBody" class="divide-y divide-slate-100">
+                  <!-- Render bằng JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: CÔNG CỤ MỞ RỘNG (SO SÁNH 2 HS & DỰ BÁO ĐIỂM THPT)
+           ========================================================= -->
+      <section id="tab-tools" class="tab-panel hidden space-y-6">
+        <!-- Công cụ 1: So sánh đối đầu 2 học sinh -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 space-y-5">
+          <div>
+            <span class="inline-block rounded-lg bg-blue-50 text-blue-700 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider mb-1">Công cụ phân tích đối chiếu</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0F294A]">So sánh năng lực đối đầu giữa 2 học sinh lớp 12C1</h2>
+            <p class="text-xs text-slate-500">Chọn 2 học sinh bất kỳ để đối chiếu điểm từng môn, thứ hạng, độ đồng đều và biểu đồ trực quan.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+            <div>
+              <label for="compareStudentA" class="block text-xs font-bold text-blue-800 uppercase mb-1.5">Học sinh A (Màu Xanh Dương)</label>
+              <select id="compareStudentA" onchange="renderStudentComparison()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none">
+                <!-- Render bằng JS -->
+              </select>
+            </div>
+            <div>
+              <label for="compareStudentB" class="block text-xs font-bold text-amber-700 uppercase mb-1.5">Học sinh B (Màu Vàng Cam)</label>
+              <select id="compareStudentB" onchange="renderStudentComparison()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-amber-500 focus:outline-none">
+                <!-- Render bằng JS -->
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6">
+              <div class="relative w-full h-[310px]">
+                <canvas id="compareStudentsChart"></canvas>
+              </div>
+            </div>
+            <div class="lg:col-span-6 overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-[#0F294A] text-white font-bold">
+                    <th class="py-2.5 px-3">Tiêu chí / Môn thi</th>
+                    <th id="compHeaderA" class="py-2.5 px-3 text-center text-blue-200">Học sinh A</th>
+                    <th id="compHeaderB" class="py-2.5 px-3 text-center text-amber-200">Học sinh B</th>
+                    <th class="py-2.5 px-3 text-center">Chênh lệch (A - B)</th>
+                  </tr>
+                </thead>
+                <tbody id="compareTableBody" class="divide-y divide-slate-200">
+                  <!-- Render bằng JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Công cụ 2: Tính điểm Tổ hợp & Dự báo xét Tốt nghiệp THPT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 space-y-5">
+          <div>
+            <span class="inline-block rounded-lg bg-emerald-50 text-emerald-700 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider mb-1">Mô phỏng &amp; Dự báo</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0F294A]">Tính điểm Tổ hợp xét tuyển ĐH &amp; Dự báo điểm thi Tốt nghiệp THPT</h2>
+            <p class="text-xs text-slate-500">Tự động nạp điểm thi thử của học sinh lớp 12C1 và bổ sung điểm giả định (như môn Ngữ văn) để tính các khối A00, A01, B00, D01, C00, D07...</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Form nhập / chọn học sinh -->
+            <div class="lg:col-span-7 space-y-4 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label for="simStudentSelect" class="text-xs font-bold uppercase text-slate-600">Nạp nhanh điểm của học sinh:</label>
+                <select id="simStudentSelect" onchange="loadStudentIntoSimulator()" class="sm:w-72 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none">
+                  <option value="">-- Tự nhập điểm tự do --</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Toán học</label>
+                  <input type="number" step="0.01" min="0" max="10" id="sim_TOAN" oninput="calculateSimulation()" placeholder="0 - 10" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-blue-700 mb-1">Ngữ văn (Giả định)</label>
+                  <input type="number" step="0.25" min="0" max="10" id="sim_VAN" oninput="calculateSimulation()" value="6.5" placeholder="Nhập điểm Văn" class="w-full rounded-xl border border-blue-300 bg-blue-50/50 px-3 py-2 text-sm font-semibold text-blue-900 focus:border-blue-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Vật lý</label>
+                  <input type="number" step="0.01" min="0" max="10" id="sim_LY" oninput="calculateSimulation()" placeholder="Trống" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Hóa học</label>
+                  <input type="number" step="0.01" min="0" max="10" id="sim_HOA" oninput="calculateSimulation()" placeholder="Trống" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Sinh học</label>
+                  <input type="number" step="0.01" min="0" max="10" id="sim_SINH" oninput="calculateSimulation()" placeholder="Trống" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Lịch sử</label>
+                  <input type="number" step="0.01" min="0" max="10" id="sim_SU" oninput="calculateSimulation()" placeholder="Trống" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tiếng Anh</label>
+                  <input type="number" step="0.01" min="0" max="10" id="sim_T_ANH" oninput="calculateSimulation()" placeholder="Trống" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">ĐTB Học bạ 12</label>
+                  <input type="number" step="0.1" min="0" max="10" id="sim_HB" oninput="calculateSimulation()" value="7.5" placeholder="VD: 7.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:outline-none" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                * Công thức dự báo điểm xét Tốt nghiệp THPT 2025+: <strong>50% Điểm TB 4 môn thi (Toán, Văn + 2 môn tự chọn) + 50% ĐTB học bạ</strong> (chưa cộng điểm ưu tiên/khuyến khích).
+              </p>
+            </div>
+
+            <!-- Kết quả tính toán -->
+            <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+              <div class="rounded-2xl bg-gradient-to-br from-[#0F294A] to-[#1D4ED8] p-5 text-white shadow-md">
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-200">Điểm xét Tốt nghiệp THPT dự kiến (4 môn)</p>
+                <div class="mt-2 flex items-baseline justify-between">
+                  <span id="simGradScore" class="text-3xl sm:text-4xl font-extrabold">--</span>
+                  <span id="simGradStatus" class="rounded-xl bg-white/15 px-3 py-1 text-xs font-bold">Chờ nhập điểm</span>
+                </div>
+                <p id="simGradDetail" class="text-xs text-blue-100 mt-2">Chọn học sinh để tự động tính toán từ 4 đầu điểm cao nhất.</p>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 p-4 space-y-2.5">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Tổng điểm các Khối xét tuyển Đại học</h4>
+                <div id="simCombosList" class="grid grid-cols-2 gap-2.5 text-xs">
+                  <!-- Render bằng JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-center text-xs text-slate-500">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>Cổng Tra Cứu &amp; Phân Tích Điểm Thi Thử THPT Lần 1 — <strong>Lớp 12C1 (49 Học sinh)</strong></span>
+        <span>Dữ liệu chính xác 100% từ bảng điểm gốc • Hỗ trợ in phiếu điểm &amp; xuất CSV</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODAL PHIẾU BÁO ĐIỂM CHI TIẾT TỪNG HỌC SINH (CÓ IN ẤN)
+       ========================================================= -->
+  <div id="studentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex items-start sm:items-center justify-center">
+    <div id="studentModalContent" class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <!-- Header Phiếu báo điểm -->
+      <div class="bg-[#0F294A] px-5 py-4 text-white flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-blue-300">Phiếu báo kết quả thi thử tốt nghiệp THPT - Lần 1</p>
+          <h3 id="modalStudentName" class="text-lg sm:text-xl font-extrabold mt-0.5">Họ tên học sinh</h3>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button
+            onclick="window.print()"
+            class="rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>In phiếu điểm</span>
+          </button>
+          <button
+            onclick="closeStudentModal()"
+            class="rounded-xl bg-white/10 hover:bg-white/20 p-2 text-white transition"
+            title="Đóng cửa sổ"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thân Phiếu báo điểm -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Thông tin hành chính & Xếp hạng -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs">
+          <div>
+            <span class="text-slate-500 block">Số báo danh (SBD)</span>
+            <strong id="modalSBD" class="text-sm font-extrabold text-slate-900 mt-0.5 block">23710334</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Ngày sinh</span>
+            <strong id="modalDOB" class="text-sm font-bold text-slate-800 mt-0.5 block">05/04/2009</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Mã tổ hợp</span>
+            <strong id="modalToHop" class="text-sm font-bold text-slate-800 mt-0.5 block">Tổ hợp 16</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Thứ hạng lớp 12C1</span>
+            <strong id="modalClassRank" class="text-sm font-extrabold text-blue-700 mt-0.5 block">#1 / 49</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Xếp loại học lực</span>
+            <div id="modalRankBadge" class="mt-0.5"></div>
+          </div>
+        </div>
+
+        <!-- Lưới 2 cột: Bảng đối chiếu điểm từng môn & Biểu đồ so sánh -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                  <th class="py-2.5 px-3">Môn thi</th>
+                  <th class="py-2.5 px-3 text-center">Điểm HS</th>
+                  <th class="py-2.5 px-3 text-center">ĐTB Lớp</th>
+                  <th class="py-2.5 px-3 text-center">Chênh lệch</th>
+                  <th class="py-2.5 px-3 text-center">Vị thế lớp</th>
+                </tr>
+              </thead>
+              <tbody id="modalScoresTableBody" class="divide-y divide-slate-200">
+                <!-- Render bằng JS -->
+              </tbody>
+              <tfoot class="bg-blue-50/70 font-bold text-slate-900 border-t-2 border-blue-200">
+                <tr>
+                  <td class="py-2.5 px-3">Tổng cộng (<span id="modalExamCount">3</span> môn)</td>
+                  <td id="modalTotalScore" class="py-2.5 px-3 text-center text-blue-700 text-base">0.00</td>
+                  <td class="py-2.5 px-3 text-center text-slate-500 font-normal">ĐTB chung:</td>
+                  <td id="modalAvgScore" colspan="2" class="py-2.5 px-3 text-center text-blue-800 text-base">0.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50/70 rounded-2xl border border-slate-200 p-3.5">
+            <p class="text-xs font-bold text-center text-slate-700 mb-2">Biểu đồ đối chiếu với Trung bình &amp; Cao nhất lớp</p>
+            <div class="relative w-full h-[230px]">
+              <canvas id="modalStudentChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nhận xét tự động & Gợi ý ôn tập cá nhân hóa -->
+        <div class="rounded-2xl bg-blue-50/80 border border-blue-200 p-4 space-y-2">
+          <div class="flex items-center gap-2 text-blue-900 font-extrabold text-xs sm:text-sm uppercase tracking-wide">
+            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            <span>Nhận xét phân tích &amp; Đề xuất lộ trình ôn tập cá nhân hóa</span>
+          </div>
+          <div id="modalAdviceContent" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MÃ JAVASCRIPT XỬ LÝ DỮ LIỆU, THỐNG KÊ & BIỂU ĐỒ
+       ========================================================= -->
+  <script>
+    // 1. DỮ LIỆU CHÍNH XÁC 100% CỦA 49 HỌC SINH LỚP 12C1
+    const RAW_STUDENTS = [
+      {"stt": 1, "sbd": "23710334", "to_hop": 16, "ho_dem": "Lê Quang", "ten": "Anh", "ho_ten": "Lê Quang Anh", "ngay_sinh": "05/04/2009", "scores": {"TOAN": 6.25, "VAN": null, "LY": 4.6, "HOA": 3.35, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 14.2, "tb": 4.73},
+      {"stt": 2, "sbd": "23710382", "to_hop": 22, "ho_dem": "Nguyễn Thị Lan", "ten": "Anh", "ho_ten": "Nguyễn Thị Lan Anh", "ngay_sinh": "07/04/2009", "scores": {"TOAN": 6.0, "VAN": null, "LY": null, "HOA": 5.5, "SINH": 6.6, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 18.1, "tb": 6.03},
+      {"stt": 3, "sbd": "23710388", "to_hop": 22, "ho_dem": "Hoàng Gia", "ten": "Bình", "ho_ten": "Hoàng Gia Bình", "ngay_sinh": "07/01/2009", "scores": {"TOAN": 3.0, "VAN": null, "LY": null, "HOA": 4.0, "SINH": 4.1, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 11.1, "tb": 3.7},
+      {"stt": 4, "sbd": "23710480", "to_hop": 4, "ho_dem": "Nguyễn Khánh", "ten": "Chi", "ho_ten": "Nguyễn Khánh Chi", "ngay_sinh": "27/10/2009", "scores": {"TOAN": 5.0, "VAN": null, "LY": null, "HOA": null, "SINH": 4.25, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 6.5}, "so_mon": 3, "tong": 15.75, "tb": 5.25},
+      {"stt": 5, "sbd": "23710529", "to_hop": 9, "ho_dem": "Chẩu Ngọc", "ten": "Dũng", "ho_ten": "Chẩu Ngọc Dũng", "ngay_sinh": "20/04/2009", "scores": {"TOAN": 5.0, "VAN": null, "LY": 4.5, "HOA": null, "SINH": null, "TIN": null, "SU": 7.0, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 16.5, "tb": 5.5},
+      {"stt": 6, "sbd": "23710346", "to_hop": 16, "ho_dem": "Hoàng Đức", "ten": "Dương", "ho_ten": "Hoàng Đức Dương", "ngay_sinh": "19/11/2009", "scores": {"TOAN": 7.0, "VAN": null, "LY": 5.6, "HOA": 5.75, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 18.35, "tb": 6.12},
+      {"stt": 7, "sbd": "23710343", "to_hop": 16, "ho_dem": "Trần Hải", "ten": "Đăng", "ho_ten": "Trần Hải Đăng", "ngay_sinh": "14/10/2009", "scores": {"TOAN": 9.0, "VAN": null, "LY": 6.5, "HOA": 8.25, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 23.75, "tb": 7.92},
+      {"stt": 8, "sbd": "23710440", "to_hop": 2, "ho_dem": "Lê Quang", "ten": "Định", "ho_ten": "Lê Quang Định", "ngay_sinh": "06/09/2009", "scores": {"TOAN": 5.5, "VAN": null, "LY": 4.85, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 9.0}, "so_mon": 3, "tong": 19.35, "tb": 6.45},
+      {"stt": 9, "sbd": "23710441", "to_hop": 2, "ho_dem": "Trương Vi Hải", "ten": "Đức", "ho_ten": "Trương Vi Hải Đức", "ngay_sinh": "08/01/2009", "scores": {"TOAN": 5.0, "VAN": null, "LY": 4.1, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 4.5}, "so_mon": 3, "tong": 13.6, "tb": 4.53},
+      {"stt": 10, "sbd": "23710030", "to_hop": 1, "ho_dem": "Đặng Thị Hương", "ten": "Giang", "ho_ten": "Đặng Thị Hương Giang", "ngay_sinh": "18/04/2009", "scores": {"TOAN": 6.25, "VAN": null, "LY": null, "HOA": null, "SINH": null, "TIN": null, "SU": 5.75, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 2, "tong": 12.0, "tb": 6.0},
+      {"stt": 11, "sbd": "23710447", "to_hop": 2, "ho_dem": "Đỗ Vương Trường", "ten": "Giang", "ho_ten": "Đỗ Vương Trường Giang", "ngay_sinh": "04/03/2009", "scores": {"TOAN": 5.5, "VAN": null, "LY": 4.0, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 4.0}, "so_mon": 3, "tong": 13.5, "tb": 4.5},
+      {"stt": 12, "sbd": "23710348", "to_hop": 16, "ho_dem": "Phạm Trung", "ten": "Hải", "ho_ten": "Phạm Trung Hải", "ngay_sinh": "18/08/2009", "scores": {"TOAN": 7.25, "VAN": null, "LY": 5.6, "HOA": 5.85, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 18.7, "tb": 6.23},
+      {"stt": 13, "sbd": "23710450", "to_hop": 2, "ho_dem": "Đỗ Minh", "ten": "Hằng", "ho_ten": "Đỗ Minh Hằng", "ngay_sinh": "19/08/2009", "scores": {"TOAN": 4.5, "VAN": null, "LY": 5.75, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 2, "tong": 10.25, "tb": 5.12},
+      {"stt": 14, "sbd": "23710395", "to_hop": 22, "ho_dem": "Trần Việt", "ten": "Hoàng", "ho_ten": "Trần Việt Hoàng", "ngay_sinh": "17/01/2009", "scores": {"TOAN": 7.5, "VAN": null, "LY": null, "HOA": 6.0, "SINH": 4.25, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 17.75, "tb": 5.92},
+      {"stt": 15, "sbd": "23710045", "to_hop": 1, "ho_dem": "Đỗ Nguyễn Thu", "ten": "Huế", "ho_ten": "Đỗ Nguyễn Thu Huế", "ngay_sinh": "07/05/2009", "scores": {"TOAN": 2.93, "VAN": null, "LY": null, "HOA": null, "SINH": null, "TIN": null, "SU": 4.75, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 2, "tong": 7.68, "tb": 3.84},
+      {"stt": 16, "sbd": "23710456", "to_hop": 2, "ho_dem": "Đặng Hoàng Quang", "ten": "Huy", "ho_ten": "Đặng Hoàng Quang Huy", "ngay_sinh": "26/06/2009", "scores": {"TOAN": 6.5, "VAN": null, "LY": 4.75, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 4.5}, "so_mon": 3, "tong": 15.75, "tb": 5.25},
+      {"stt": 17, "sbd": "23710398", "to_hop": 22, "ho_dem": "Lê Quốc", "ten": "Huy", "ho_ten": "Lê Quốc Huy", "ngay_sinh": "31/10/2009", "scores": {"TOAN": 6.5, "VAN": null, "LY": null, "HOA": 5.5, "SINH": 5.0, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 17.0, "tb": 5.67},
+      {"stt": 18, "sbd": "23710354", "to_hop": 16, "ho_dem": "Phan Gia", "ten": "Huy", "ho_ten": "Phan Gia Huy", "ngay_sinh": "15/10/2009", "scores": {"TOAN": 3.75, "VAN": null, "LY": 5.25, "HOA": 2.5, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 11.5, "tb": 3.83},
+      {"stt": 19, "sbd": "23710355", "to_hop": 16, "ho_dem": "Vương Việt", "ten": "Huy", "ho_ten": "Vương Việt Huy", "ngay_sinh": "15/08/2009", "scores": {"TOAN": 8.5, "VAN": null, "LY": 8.5, "HOA": 9.0, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 26.0, "tb": 8.67},
+      {"stt": 20, "sbd": "23710400", "to_hop": 22, "ho_dem": "Nguyễn Phương", "ten": "Huyền", "ho_ten": "Nguyễn Phương Huyền", "ngay_sinh": "20/11/2009", "scores": {"TOAN": 4.75, "VAN": null, "LY": null, "HOA": 4.25, "SINH": 5.0, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 14.0, "tb": 4.67},
+      {"stt": 21, "sbd": "23710513", "to_hop": 3, "ho_dem": "Nguyễn Thu", "ten": "Hương", "ho_ten": "Nguyễn Thu Hương", "ngay_sinh": "16/01/2009", "scores": {"TOAN": 6.25, "VAN": null, "LY": null, "HOA": 3.1, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 5.75}, "so_mon": 3, "tong": 15.1, "tb": 5.03},
+      {"stt": 22, "sbd": "23710460", "to_hop": 2, "ho_dem": "Ma Thị Ngọc", "ten": "Khánh", "ho_ten": "Ma Thị Ngọc Khánh", "ngay_sinh": "21/11/2009", "scores": {"TOAN": 7.5, "VAN": null, "LY": 5.1, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 5.25}, "so_mon": 3, "tong": 17.85, "tb": 5.95},
+      {"stt": 23, "sbd": "23710356", "to_hop": 16, "ho_dem": "Nông Nhật", "ten": "Kiên", "ho_ten": "Nông Nhật Kiên", "ngay_sinh": "11/12/2009", "scores": {"TOAN": 5.75, "VAN": null, "LY": 4.5, "HOA": 6.0, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 16.25, "tb": 5.42},
+      {"stt": 24, "sbd": "23710461", "to_hop": 2, "ho_dem": "Bùi Cẩm", "ten": "Linh", "ho_ten": "Bùi Cẩm Linh", "ngay_sinh": "15/07/2009", "scores": {"TOAN": 7.75, "VAN": null, "LY": 3.0, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 9.0}, "so_mon": 3, "tong": 19.75, "tb": 6.58},
+      {"stt": 25, "sbd": "23710462", "to_hop": 2, "ho_dem": "Bùi Trần Phương", "ten": "Linh", "ho_ten": "Bùi Trần Phương Linh", "ngay_sinh": "15/10/2009", "scores": {"TOAN": 6.5, "VAN": null, "LY": 4.45, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 5.75}, "so_mon": 3, "tong": 16.7, "tb": 5.57},
+      {"stt": 26, "sbd": "23710463", "to_hop": 2, "ho_dem": "Đinh Hà", "ten": "Linh", "ho_ten": "Đinh Hà Linh", "ngay_sinh": "04/09/2009", "scores": {"TOAN": 5.25, "VAN": null, "LY": 6.75, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 4.25}, "so_mon": 3, "tong": 16.25, "tb": 5.42},
+      {"stt": 27, "sbd": "23710357", "to_hop": 16, "ho_dem": "Nguyễn Bảo", "ten": "Linh", "ho_ten": "Nguyễn Bảo Linh", "ngay_sinh": "17/12/2009", "scores": {"TOAN": 7.5, "VAN": null, "LY": 3.6, "HOA": 4.25, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 15.35, "tb": 5.12},
+      {"stt": 28, "sbd": "23710066", "to_hop": 1, "ho_dem": "Nguyễn Hoàng", "ten": "Linh", "ho_ten": "Nguyễn Hoàng Linh", "ngay_sinh": "29/07/2009", "scores": {"TOAN": 5.25, "VAN": null, "LY": null, "HOA": null, "SINH": null, "TIN": null, "SU": 6.25, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 2.5}, "so_mon": 3, "tong": 14.0, "tb": 4.67},
+      {"stt": 29, "sbd": "23710464", "to_hop": 2, "ho_dem": "Trịnh Khánh", "ten": "Linh", "ho_ten": "Trịnh Khánh Linh", "ngay_sinh": "30/12/2009", "scores": {"TOAN": 7.25, "VAN": null, "LY": 4.6, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 7.0}, "so_mon": 3, "tong": 18.85, "tb": 6.28},
+      {"stt": 30, "sbd": "23710467", "to_hop": 2, "ho_dem": "Phạm Bảo", "ten": "Long", "ho_ten": "Phạm Bảo Long", "ngay_sinh": "24/05/2009", "scores": {"TOAN": 6.5, "VAN": null, "LY": 5.35, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 7.25}, "so_mon": 3, "tong": 19.1, "tb": 6.37},
+      {"stt": 31, "sbd": "23710405", "to_hop": 22, "ho_dem": "Lương Hoàng Chi", "ten": "Mai", "ho_ten": "Lương Hoàng Chi Mai", "ngay_sinh": "19/08/2009", "scores": {"TOAN": 6.5, "VAN": null, "LY": null, "HOA": 5.35, "SINH": 3.85, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 15.7, "tb": 5.23},
+      {"stt": 32, "sbd": "23710469", "to_hop": null, "ho_dem": "Nguyễn Tuấn", "ten": "Minh", "ho_ten": "Nguyễn Tuấn Minh", "ngay_sinh": "29/09/2009", "scores": {"TOAN": 7.0, "VAN": null, "LY": 5.25, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 4.25}, "so_mon": 3, "tong": 16.5, "tb": 5.5},
+      {"stt": 33, "sbd": "23710078", "to_hop": 1, "ho_dem": "Trần Hoàng", "ten": "Minh", "ho_ten": "Trần Hoàng Minh", "ngay_sinh": "10/05/2009", "scores": {"TOAN": 3.5, "VAN": null, "LY": null, "HOA": null, "SINH": null, "TIN": null, "SU": 7.25, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 3.75}, "so_mon": 3, "tong": 14.5, "tb": 4.83},
+      {"stt": 34, "sbd": "23710098", "to_hop": 1, "ho_dem": "Trương Đức", "ten": "Nghĩa", "ho_ten": "Trương Đức Nghĩa", "ngay_sinh": "25/05/2009", "scores": {"TOAN": 4.75, "VAN": null, "LY": null, "HOA": null, "SINH": null, "TIN": null, "SU": 6.25, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 4.0}, "so_mon": 3, "tong": 15.0, "tb": 5.0},
+      {"stt": 35, "sbd": "23710472", "to_hop": 2, "ho_dem": "Nguyễn Bảo", "ten": "Ngọc", "ho_ten": "Nguyễn Bảo Ngọc", "ngay_sinh": "15/10/2009", "scores": {"TOAN": 6.75, "VAN": null, "LY": 4.75, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 4.5}, "so_mon": 3, "tong": 16.0, "tb": 5.33},
+      {"stt": 36, "sbd": "23710474", "to_hop": 2, "ho_dem": "Hoàng Thảo", "ten": "Nguyên", "ho_ten": "Hoàng Thảo Nguyên", "ngay_sinh": "30/06/2009", "scores": {"TOAN": 8.5, "VAN": null, "LY": 5.35, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 7.25}, "so_mon": 3, "tong": 21.1, "tb": 7.03},
+      {"stt": 37, "sbd": "23710106", "to_hop": 1, "ho_dem": "Trần Lê Hải", "ten": "Nhi", "ho_ten": "Trần Lê Hải Nhi", "ngay_sinh": "25/06/2009", "scores": {"TOAN": 6.75, "VAN": null, "LY": null, "HOA": null, "SINH": null, "TIN": null, "SU": 7.75, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 4.25}, "so_mon": 3, "tong": 18.75, "tb": 6.25},
+      {"stt": 38, "sbd": "23710111", "to_hop": 1, "ho_dem": "Phan Thị Tuyết", "ten": "Như", "ho_ten": "Phan Thị Tuyết Như", "ngay_sinh": "02/12/2009", "scores": {"TOAN": 5.5, "VAN": null, "LY": null, "HOA": null, "SINH": null, "TIN": null, "SU": 4.75, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 2, "tong": 10.25, "tb": 5.12},
+      {"stt": 39, "sbd": "23710414", "to_hop": 22, "ho_dem": "Đinh Minh", "ten": "Phương", "ho_ten": "Đinh Minh Phương", "ngay_sinh": "08/01/2009", "scores": {"TOAN": 4.58, "VAN": null, "LY": null, "HOA": 6.0, "SINH": 4.5, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 15.08, "tb": 5.03},
+      {"stt": 40, "sbd": "23710119", "to_hop": 1, "ho_dem": "Nguyễn Thảo", "ten": "Phương", "ho_ten": "Nguyễn Thảo Phương", "ngay_sinh": "06/05/2009", "scores": {"TOAN": 8.25, "VAN": null, "LY": null, "HOA": null, "SINH": null, "TIN": null, "SU": 9.0, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 6.5}, "so_mon": 3, "tong": 23.75, "tb": 7.92},
+      {"stt": 41, "sbd": "23710371", "to_hop": 16, "ho_dem": "Vũ Minh", "ten": "Quang", "ho_ten": "Vũ Minh Quang", "ngay_sinh": "05/03/2009", "scores": {"TOAN": 6.75, "VAN": null, "LY": 8.25, "HOA": 7.0, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 22.0, "tb": 7.33},
+      {"stt": 42, "sbd": "23710372", "to_hop": 16, "ho_dem": "Cao Minh", "ten": "Quân", "ho_ten": "Cao Minh Quân", "ngay_sinh": "08/12/2009", "scores": {"TOAN": 4.85, "VAN": null, "LY": 5.25, "HOA": 4.5, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 14.6, "tb": 4.87},
+      {"stt": 43, "sbd": "23710378", "to_hop": 16, "ho_dem": "Lê Thanh", "ten": "Thảo", "ho_ten": "Lê Thanh Thảo", "ngay_sinh": "15/07/2009", "scores": {"TOAN": 7.0, "VAN": null, "LY": 4.35, "HOA": 4.85, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 16.2, "tb": 5.4},
+      {"stt": 44, "sbd": "23710376", "to_hop": 16, "ho_dem": "Nguyễn Quang", "ten": "Thắng", "ho_ten": "Nguyễn Quang Thắng", "ngay_sinh": "19/10/2009", "scores": {"TOAN": 6.5, "VAN": null, "LY": 5.5, "HOA": 3.35, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 15.35, "tb": 5.12},
+      {"stt": 45, "sbd": "23710566", "to_hop": 9, "ho_dem": "Trương Thị Anh", "ten": "Thư", "ho_ten": "Trương Thị Anh Thư", "ngay_sinh": "27/08/2009", "scores": {"TOAN": 5.75, "VAN": null, "LY": 3.85, "HOA": null, "SINH": null, "TIN": null, "SU": 6.25, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 15.85, "tb": 5.28},
+      {"stt": 46, "sbd": "23710492", "to_hop": 2, "ho_dem": "Triệu Úy", "ten": "Thương", "ho_ten": "Triệu Úy Thương", "ngay_sinh": "22/02/2009", "scores": {"TOAN": 6.83, "VAN": null, "LY": 5.1, "HOA": null, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": 3.5}, "so_mon": 3, "tong": 15.43, "tb": 5.14},
+      {"stt": 47, "sbd": "23710422", "to_hop": 16, "ho_dem": "Mai Ngọc", "ten": "Trâm", "ho_ten": "Mai Ngọc Trâm", "ngay_sinh": "22/08/2009", "scores": {"TOAN": 6.25, "VAN": null, "LY": 4.6, "HOA": 3.75, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 14.6, "tb": 4.87},
+      {"stt": 48, "sbd": "23710425", "to_hop": 16, "ho_dem": "Hà Thị Bích", "ten": "Việt", "ho_ten": "Hà Thị Bích Việt", "ngay_sinh": "23/04/2009", "scores": {"TOAN": 7.08, "VAN": null, "LY": 4.0, "HOA": 2.75, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 13.83, "tb": 4.61},
+      {"stt": 49, "sbd": "23710429", "to_hop": 16, "ho_dem": "Hoàng Minh Dương", "ten": "", "ho_ten": "Hoàng Minh Dương", "ngay_sinh": "31/05/2009", "scores": {"TOAN": 5.92, "VAN": null, "LY": 3.1, "HOA": 3.25, "SINH": null, "TIN": null, "SU": null, "DIA": null, "KTPL": null, "CNCN": null, "T_ANH": null}, "so_mon": 3, "tong": 12.27, "tb": 4.09}
+    ];
+
+    const SUBJECT_META = {
+      TOAN: { code: 'TOAN', name: 'Toán học', short: 'Toán', color: '#2563EB' },
+      LY: { code: 'LY', name: 'Vật lý', short: 'Lý', color: '#0891B2' },
+      HOA: { code: 'HOA', name: 'Hóa học', short: 'Hóa', color: '#7C3AED' },
+      T_ANH: { code: 'T_ANH', name: 'Tiếng Anh', short: 'T.Anh', color: '#D97706' },
+      SU: { code: 'SU', name: 'Lịch sử', short: 'Sử', color: '#059669' },
+      SINH: { code: 'SINH', name: 'Sinh học', short: 'Sinh', color: '#DB2777' }
+    };
+
+    const ACTIVE_SUBJECT_KEYS = ['TOAN', 'LY', 'HOA', 'T_ANH', 'SU', 'SINH'];
+
+    // Hàm bỏ dấu tiếng Việt phục vụ tìm kiếm thông minh
+    function removeVietnameseTones(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
+
+    // Xếp loại học lực theo Điểm TB
+    function classifyRank(tb) {
+      if (tb >= 8.0) return { key: 'GIOI', label: 'Giỏi', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+      if (tb >= 6.5) return { key: 'KHA', label: 'Khá', badgeClass: 'bg-blue-100 text-blue-800 border-blue-300' };
+      if (tb >= 5.0) return { key: 'TB', label: 'Trung bình', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300' };
+      return { key: 'YEU', label: 'Yếu', badgeClass: 'bg-rose-100 text-rose-800 border-rose-300' };
+    }
+
+    // Chuẩn hóa dữ liệu học sinh & tính thứ hạng trong lớp
+    const STUDENTS = (() => {
+      const enriched = RAW_STUDENTS.map(st => {
+        const rankObj = classifyRank(st.tb);
+        const takenSubjects = ACTIVE_SUBJECT_KEYS.filter(k => st.scores[k] !== null);
+        const under5Subjects = takenSubjects.filter(k => st.scores[k] < 5.0);
+        const mean = st.tb;
+        const variance = takenSubjects.reduce((acc, k) => acc + Math.pow(st.scores[k] - mean, 2), 0) / takenSubjects.length;
+        const stdDev = Math.sqrt(variance);
+        return {
+          ...st,
+          rankKey: rankObj.key,
+          rankLabel: rankObj.label,
+          rankBadgeClass: rankObj.badgeClass,
+          takenSubjects,
+          under5Subjects,
+          stdDev,
+          searchIndex: removeVietnameseTones(`${st.ho_ten} ${st.sbd} ${st.ngay_sinh}`)
+        };
+      });
+
+      // Tính thứ hạng (Competition ranking: 1, 2, 2, 4...) theo Điểm TB giảm dần, sau đó Tổng điểm
+      const sortedByScore = [...enriched].sort((a, b) => (b.tb - a.tb) || (b.tong - a.tong));
+      sortedByScore.forEach((st, idx) => {
+        if (idx > 0 && st.tb === sortedByScore[idx - 1].tb && st.tong === sortedByScore[idx - 1].tong) {
+          st.classRank = sortedByScore[idx - 1].classRank;
+        } else {
+          st.classRank = idx + 1;
+        }
+      });
+
+      return enriched;
+    })();
+
+    // Tính thống kê cho từng môn học
+    function computeSubjectStats(subjKey) {
+      const entries = STUDENTS
+        .filter(st => st.scores[subjKey] !== null)
+        .map(st => ({ st, val: st.scores[subjKey] }))
+        .sort((a, b) => a.val - b.val);
+
+      const vals = entries.map(e => e.val);
+      const n = vals.length;
+      const sum = vals.reduce((a, b) => a + b, 0);
+      const mean = sum / n;
+      const mid = Math.floor(n / 2);
+      const median = n % 2 !== 0 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+      const std = Math.sqrt(vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n);
+      const minVal = vals[0];
+      const maxVal = vals[n - 1];
+      const maxStudents = entries.filter(e => e.val === maxVal).map(e => e.st);
+      const minStudents = entries.filter(e => e.val === minVal).map(e => e.st);
+
+      const above5 = vals.filter(v => v >= 5.0).length;
+      const below5 = vals.filter(v => v < 5.0).length;
+      const above8 = vals.filter(v => v >= 8.0).length;
+      const fail1 = vals.filter(v => v <= 1.0).length;
+
+      // Mode (điểm đạt nhiều nhất - làm tròn bước 0.25 để gom nhóm hợp lý)
+      const freqMap = {};
+      vals.forEach(v => {
+        const bucket = (Math.round(v * 4) / 4).toFixed(2);
+        freqMap[bucket] = (freqMap[bucket] || 0) + 1;
+      });
+      let modeVal = '-';
+      let modeCount = 0;
+      Object.entries(freqMap).forEach(([k, c]) => {
+        if (c > modeCount) {
+          modeCount = c;
+          modeVal = parseFloat(k).toFixed(2);
+        }
+      });
+
+      return {
+        key: subjKey,
+        meta: SUBJECT_META[subjKey],
+        entries,
+        vals,
+        n,
+        mean,
+        median,
+        std,
+        minVal,
+        maxVal,
+        maxStudents,
+        minStudents,
+        above5,
+        below5,
+        above8,
+        fail1,
+        modeVal,
+        modeCount
+      };
+    }
+
+    const SUBJECT_STATS = {};
+    ACTIVE_SUBJECT_KEYS.forEach(k => {
+      SUBJECT_STATS[k] = computeSubjectStats(k);
+    });
+
+    // =========================================================
+    // 2. XỬ LÝ ĐĂNG NHẬP / KHÓA TRANG (LOGIN GATE)
+    // =========================================================
+    function checkAuth() {
+      const isUnlocked = sessionStorage.getItem('12c1_unlocked') === 'true';
+      const gate = document.getElementById('loginGate');
+      const app = document.getElementById('mainApp');
+      if (isUnlocked) {
+        gate.classList.add('hidden');
+        app.classList.remove('hidden');
+        initAppOnce();
+      } else {
+        gate.classList.remove('hidden');
+        app.classList.add('hidden');
+        setTimeout(() => document.getElementById('accessPassword').focus(), 100);
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('accessPassword');
+      const errorEl = document.getElementById('loginError');
+      const pwd = inputEl.value.trim().toLowerCase();
+
+      if (pwd === '12c1') {
+        errorEl.classList.add('hidden');
+        sessionStorage.setItem('12c1_unlocked', 'true');
+        inputEl.value = '';
+        checkAuth();
+      } else {
+        errorEl.classList.remove('hidden');
+        inputEl.classList.remove('animate-shake');
+        void inputEl.offsetWidth; // trigger reflow
+        inputEl.classList.add('animate-shake');
+        inputEl.focus();
+        inputEl.select();
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem('12c1_unlocked');
+      closeStudentModal();
+      checkAuth();
+    }
+
+    function togglePasswordVisibility() {
+      const inputEl = document.getElementById('accessPassword');
+      const openIcon = document.getElementById('eyeIconOpen');
+      const closedIcon = document.getElementById('eyeIconClosed');
+      if (inputEl.type === 'password') {
+        inputEl.type = 'text';
+        openIcon.classList.add('hidden');
+        closedIcon.classList.remove('hidden');
+      } else {
+        inputEl.type = 'password';
+        openIcon.classList.remove('hidden');
+        closedIcon.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 3. ĐIỀU HƯỚNG TABS
+    // =========================================================
+    let appInitialized = false;
+    let currentTab = 'lookup';
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-[#2563EB]', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-300', 'hover:bg-white/10', 'hover:text-white');
+      });
+      const activeBtn = document.getElementById(`tabBtn-${tabName}`);
+      activeBtn.classList.add('bg-[#2563EB]', 'text-white', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-300', 'hover:bg-white/10', 'hover:text-white');
+
+      if (tabName === 'distribution') {
+        renderDistributionReport(currentDistSubject);
+      } else if (tabName === 'dashboard') {
+        renderDashboardCharts();
+      } else if (tabName === 'tools') {
+        renderStudentComparison();
+        calculateSimulation();
+      }
+    }
+
+    // =========================================================
+    // 4. TAB 1: TRA CỨU, LỌC, SẮP XẾP & XUẤT CSV
+    // =========================================================
+    let currentSort = 'stt';
+    let currentFilteredStudents = [...STUDENTS];
+
+    function setSort(sortKey) {
+      currentSort = sortKey;
+      document.querySelectorAll('.sort-pill').forEach(btn => {
+        if (btn.dataset.sort === sortKey) {
+          btn.className = 'sort-pill rounded-lg px-2.5 py-1 font-semibold bg-blue-600 text-white';
+        } else {
+          btn.className = 'sort-pill rounded-lg px-2.5 py-1 font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterRank').value = 'ALL';
+      document.getElementById('filterToHop').value = 'ALL';
+      document.getElementById('filterSubject').value = 'ALL';
+      document.getElementById('filterAlert').value = 'ALL';
+      setSort('stt');
+    }
+
+    function applyFilters() {
+      const q = removeVietnameseTones(document.getElementById('searchInput').value.trim());
+      const rankFilter = document.getElementById('filterRank').value;
+      const toHopFilter = document.getElementById('filterToHop').value;
+      const subjFilter = document.getElementById('filterSubject').value;
+      const alertFilter = document.getElementById('filterAlert').value;
+
+      let list = STUDENTS.filter(st => {
+        if (q && !st.searchIndex.includes(q)) return false;
+        if (rankFilter !== 'ALL' && st.rankKey !== rankFilter) return false;
+        if (toHopFilter !== 'ALL') {
+          if (toHopFilter === 'NULL' && st.to_hop !== null) return false;
+          if (toHopFilter !== 'NULL' && String(st.to_hop) !== toHopFilter) return false;
+        }
+        if (subjFilter !== 'ALL' && st.scores[subjFilter] === null) return false;
+        if (alertFilter === 'HAS_UNDER_5' && st.under5Subjects.length === 0) return false;
+        if (alertFilter === 'ALL_ABOVE_5' && st.under5Subjects.length > 0) return false;
+        if (alertFilter === 'MISSING_EXAM' && st.so_mon >= 3) return false;
+        return true;
+      });
+
+      // Sắp xếp
+      list.sort((a, b) => {
+        if (currentSort === 'stt') return a.stt - b.stt;
+        if (currentSort === 'ten') {
+          const nameA = a.ten || a.ho_ten;
+          const nameB = b.ten || b.ho_ten;
+          return nameA.localeCompare(nameB, 'vi') || a.ho_ten.localeCompare(b.ho_ten, 'vi');
+        }
+        if (currentSort === 'tb_desc') return (b.tb - a.tb) || (b.tong - a.tong);
+        if (currentSort === 'tong_desc') return (b.tong - a.tong) || (b.tb - a.tb);
+        if (ACTIVE_SUBJECT_KEYS.includes(currentSort)) {
+          const va = a.scores[currentSort] !== null ? a.scores[currentSort] : -1;
+          const vb = b.scores[currentSort] !== null ? b.scores[currentSort] : -1;
+          return (vb - va) || (b.tb - a.tb);
+        }
+        return a.stt - b.stt;
+      });
+
+      currentFilteredStudents = list;
+      renderStudentTable(list);
+    }
+
+    function formatScoreCell(val) {
+      if (val === null || val === undefined) {
+        return `<span class="text-slate-300 select-none">—</span>`;
+      }
+      const formatted = val.toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
+      if (val >= 8.0) {
+        return `<span class="inline-block rounded-md bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 border border-emerald-200">${formatted}</span>`;
+      }
+      if (val < 5.0) {
+        return `<span class="inline-block rounded-md bg-rose-50 text-rose-700 font-bold px-1.5 py-0.5 border border-rose-200">${formatted}</span>`;
+      }
+      return `<span class="font-semibold text-slate-800">${formatted}</span>`;
+    }
+
+    function renderStudentTable(list) {
+      const tbody = document.getElementById('studentTableBody');
+      const emptyState = document.getElementById('emptyTableState');
+      const countBadge = document.getElementById('filterResultCount');
+
+      countBadge.textContent = `Hiển thị: ${list.length} / ${STUDENTS.length} học sinh`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = list.map(st => {
+        const rankMedal = st.classRank === 1 ? '🥇 ' : st.classRank === 2 ? '🥈 ' : st.classRank === 3 ? '🥉 ' : '';
+        return `
+          <tr class="hover:bg-blue-50/60 transition group">
+            <td class="py-2.5 px-3 text-center font-semibold text-slate-500">${st.stt}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-600">${st.sbd}</td>
+            <td class="py-2.5 px-3">
+              <button onclick="openStudentModal(${st.stt})" class="text-left font-bold text-[#0F294A] group-hover:text-blue-600 transition">
+                ${st.ho_ten}
+              </button>
+              ${st.so_mon < 3 ? `<span class="ml-1 inline-block rounded bg-amber-100 text-amber-800 px-1.5 py-0.2 text-[10px] font-bold">2 môn</span>` : ''}
+            </td>
+            <td class="py-2.5 px-2.5 text-center text-slate-600 text-xs">${st.ngay_sinh}</td>
+            <td class="py-2.5 px-2 text-center">
+              <span class="inline-block rounded bg-slate-100 text-slate-700 px-1.5 py-0.5 text-[11px] font-bold">
+                ${st.to_hop !== null ? st.to_hop : '—'}
+              </span>
+            </td>
+            <td class="py-2.5 px-2 text-center">${formatScoreCell(st.scores.TOAN)}</td>
+            <td class="py-2.5 px-2 text-center">${formatScoreCell(st.scores.LY)}</td>
+            <td class="py-2.5 px-2 text-center">${formatScoreCell(st.scores.HOA)}</td>
+            <td class="py-2.5 px-2 text-center">${formatScoreCell(st.scores.SINH)}</td>
+            <td class="py-2.5 px-2 text-center">${formatScoreCell(st.scores.SU)}</td>
+            <td class="py-2.5 px-2 text-center">${formatScoreCell(st.scores.T_ANH)}</td>
+            <td class="py-2.5 px-2 text-center font-semibold text-slate-600">${st.so_mon}</td>
+            <td class="py-2.5 px-2.5 text-center font-extrabold text-slate-900">${st.tong.toFixed(2)}</td>
+            <td class="py-2.5 px-2.5 text-center font-extrabold text-blue-700">${st.tb.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-slate-700">${rankMedal}#${st.classRank}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${st.rankBadgeClass}">
+                ${st.rankLabel}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <button
+                onclick="openStudentModal(${st.stt})"
+                class="rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 px-2.5 py-1 text-[11px] font-bold transition"
+              >
+                Phiếu điểm
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Xuất CSV
+    function exportFilteredCSV() {
+      const headers = ['STT', 'SBD', 'Họ và tên', 'Ngày sinh', 'Mã tổ hợp', 'Toán', 'Vật lý', 'Hóa học', 'Sinh học', 'Lịch sử', 'Tiếng Anh', 'Số môn', 'Tổng điểm', 'Điểm TB', 'Xếp hạng', 'Xếp loại'];
+      const rows = currentFilteredStudents.map(st => [
+        st.stt,
+        st.sbd,
+        `"${st.ho_ten}"`,
+        st.ngay_sinh,
+        st.to_hop ?? '',
+        st.scores.TOAN ?? '',
+        st.scores.LY ?? '',
+        st.scores.HOA ?? '',
+        st.scores.SINH ?? '',
+        st.scores.SU ?? '',
+        st.scores.T_ANH ?? '',
+        st.so_mon,
+        st.tong.toFixed(2),
+        st.tb.toFixed(2),
+        st.classRank,
+        `"${st.rankLabel}"`
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Bang_Diem_Thi_Thu_12C1_${currentFilteredStudents.length}_HS.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================
+    // 5. MODAL PHIẾU BÁO ĐIỂM CHI TIẾT HỌC SINH
+    // =========================================================
+    let modalChartInstance = null;
+
+    function openStudentModal(stt) {
+      const st = STUDENTS.find(s => s.stt === stt);
+      if (!st) return;
+
+      document.getElementById('modalStudentName').textContent = `${st.ho_ten} (STT: ${st.stt})`;
+      document.getElementById('modalSBD').textContent = st.sbd;
+      document.getElementById('modalDOB').textContent = st.ngay_sinh;
+      document.getElementById('modalToHop').textContent = st.to_hop !== null ? `Tổ hợp ${st.to_hop}` : 'Chưa gắn mã';
+      document.getElementById('modalClassRank').textContent = `#${st.classRank} / ${STUDENTS.length} (Top ${Math.ceil((st.classRank / STUDENTS.length) * 100)}%)`;
+      document.getElementById('modalRankBadge').innerHTML = `
+        <span class="inline-block rounded-full border px-2.5 py-0.5 text-xs font-extrabold ${st.rankBadgeClass}">
+          ${st.rankLabel}
+        </span>
+      `;
+      document.getElementById('modalExamCount').textContent = st.so_mon;
+      document.getElementById('modalTotalScore').textContent = st.tong.toFixed(2);
+      document.getElementById('modalAvgScore').textContent = st.tb.toFixed(2);
+
+      // Render bảng đối chiếu từng môn đã thi
+      const tbody = document.getElementById('modalScoresTableBody');
+      const chartLabels = [];
+      const studentScoresData = [];
+      const classAvgData = [];
+      const classMaxData = [];
+
+      tbody.innerHTML = st.takenSubjects.map(k => {
+        const stat = SUBJECT_STATS[k];
+        const score = st.scores[k];
+        const diff = score - stat.mean;
+        const diffStr = (diff >= 0 ? '+' : '') + diff.toFixed(2);
+        const diffClass = diff >= 0 ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold';
+
+        // Tính thứ hạng trong số học sinh thi môn đó
+        const betterCount = stat.vals.filter(v => v > score).length;
+        const subjRank = betterCount + 1;
+        const topPct = Math.ceil((subjRank / stat.n) * 100);
+
+        chartLabels.push(stat.meta.short);
+        studentScoresData.push(score);
+        classAvgData.push(Number(stat.mean.toFixed(2)));
+        classMaxData.push(stat.maxVal);
+
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-800">${stat.meta.name}</td>
+            <td class="py-2.5 px-3 text-center">${formatScoreCell(score)}</td>
+            <td class="py-2.5 px-3 text-center text-slate-600 font-medium">${stat.mean.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-center ${diffClass}">${diffStr}</td>
+            <td class="py-2.5 px-3 text-center text-xs font-semibold text-slate-600">Hạng ${subjRank}/${stat.n} (Top ${topPct}%)</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Vẽ biểu đồ cột đối chiếu
+      if (modalChartInstance) modalChartInstance.destroy();
+      const ctx = document.getElementById('modalStudentChart').getContext('2d');
+      modalChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: chartLabels,
+          datasets: [
+            {
+              label: st.ho_ten,
+              data: studentScoresData,
+              backgroundColor: '#2563EB',
+              borderRadius: 6
+            },
+            {
+              label: 'ĐTB Lớp 12C1',
+              data: classAvgData,
+              backgroundColor: '#94A3B8',
+              borderRadius: 6
+            },
+            {
+              label: 'Cao nhất lớp',
+              data: classMaxData,
+              backgroundColor: '#10B981',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 10, grid: { color: '#E2E8F0' } },
+            x: { grid: { display: false } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+
+      // Tạo nhận xét tự động cá nhân hóa
+      const bestKey = st.takenSubjects.reduce((best, k) => (st.scores[k] > st.scores[best] ? k : best), st.takenSubjects[0]);
+      const worstKey = st.takenSubjects.reduce((worst, k) => (st.scores[k] < st.scores[worst] ? k : worst), st.takenSubjects[0]);
+      const adviceLines = [];
+
+      adviceLines.push(`<p>• <strong>Tổng quan vị thế:</strong> Đạt điểm trung bình <strong>${st.tb.toFixed(2)}</strong> (xếp loại <strong>${st.rankLabel}</strong>), đứng thứ <strong>#${st.classRank}/${STUDENTS.length}</strong> toàn lớp 12C1.</p>`);
+      adviceLines.push(`<p>• <strong>Môn thế mạnh nhất:</strong> <strong>${SUBJECT_META[bestKey].name} (${st.scores[bestKey]} điểm)</strong> — ${st.scores[bestKey] >= SUBJECT_STATS[bestKey].mean ? `cao hơn trung bình lớp +${(st.scores[bestKey] - SUBJECT_STATS[bestKey].mean).toFixed(2)} điểm.` : `cần tiếp tục phát huy để làm trụ cột xét tuyển.`}</p>`);
+
+      if (st.under5Subjects.length > 0) {
+        const weakNames = st.under5Subjects.map(k => `${SUBJECT_META[k].name} (${st.scores[k]})`).join(', ');
+        adviceLines.push(`<p class="text-rose-700">• <strong>Cảnh báo vùng điểm dưới 5.0:</strong> Có ${st.under5Subjects.length} môn dưới ngưỡng an toàn là <strong>${weakNames}</strong>. Cần ưu tiên củng cố kiến thức nền tảng và luyện đề cơ bản để kéo lên tối thiểu 5.5+.</p>`);
+      } else {
+        adviceLines.push(`<p class="text-emerald-700">• <strong>Độ an toàn cao:</strong> Tất cả các môn dự thi đều đạt từ <strong>5.0 điểm trở lên</strong> (thấp nhất là ${SUBJECT_META[worstKey].name}: ${st.scores[worstKey]} điểm). Có thể tập trung luyện các câu vận dụng để bứt phá ngưỡng 8.0+.</p>`);
+      }
+
+      if (st.so_mon < 3) {
+        adviceLines.push(`<p class="text-amber-700">• <strong>Lưu ý số môn dự thi:</strong> Bảng điểm hiện ghi nhận <strong>${st.so_mon} môn</strong> (thiếu 1 môn tự chọn và môn Ngữ văn chưa cập nhật). Cần rà soát lại tổ hợp đăng ký thi chính thức.</p>`);
+      }
+
+      document.getElementById('modalAdviceContent').innerHTML = adviceLines.join('');
+      document.getElementById('studentModal').classList.remove('hidden');
+    }
+
+    function closeStudentModal() {
+      document.getElementById('studentModal').classList.add('hidden');
+    }
+
+    // Đóng modal khi bấm ra vùng tối bên ngoài
+    document.getElementById('studentModal').addEventListener('click', function (e) {
+      if (e.target === this) closeStudentModal();
+    });
+
+    // =========================================================
+    // 6. TAB 2: PHỔ ĐIỂM TỪNG MÔN (CHUẨN BỘ GD&ĐT)
+    // =========================================================
+    let currentDistSubject = 'TOAN';
+    let moetHistogramChartInstance = null;
+
+    // Plugin vẽ số lượng học sinh trên đỉnh mỗi cột biểu đồ Bộ GD&ĐT
+    const barTopLabelPlugin = {
+      id: 'barTopLabelPlugin',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillStyle = '#0F294A';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        const meta = chart.getDatasetMeta(0);
+        meta.data.forEach((bar, index) => {
+          const val = chart.data.datasets[0].data[index];
+          if (val > 0) {
+            ctx.fillText(val, bar.x, bar.y - 4);
+          }
+        });
+        ctx.restore();
+      }
+    };
+
+    function initSubjectSelectorBar() {
+      const bar = document.getElementById('subjectSelectorBar');
+      const items = [
+        ...ACTIVE_SUBJECT_KEYS.map(k => ({
+          key: k,
+          label: `${SUBJECT_META[k].name} (${SUBJECT_STATS[k].n})`
+        })),
+        { key: 'TONG_ALL', label: 'Tổng điểm các môn (49)' },
+        { key: 'KHOI_A00', label: 'Khối A00: Toán-Lý-Hóa (15)' }
+      ];
+
+      bar.innerHTML = items.map(item => `
+        <button
+          onclick="renderDistributionReport('${item.key}')"
+          data-dist-key="${item.key}"
+          class="dist-subj-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold border transition ${
+            item.key === currentDistSubject
+              ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-sm'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-300'
+          }"
+        >
+          ${item.label}
+        </button>
+      `).join('');
+    }
+
+    function renderDistributionReport(key) {
+      currentDistSubject = key;
+      document.querySelectorAll('.dist-subj-btn').forEach(btn => {
+        if (btn.dataset.distKey === key) {
+          btn.className = 'dist-subj-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold border transition bg-[#2563EB] text-white border-[#2563EB] shadow-sm';
+        } else {
+          btn.className = 'dist-subj-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-300';
+        }
+      });
+
+      let title = '';
+      let sideTitle = '';
+      let subTitle = '';
+      let entries = [];
+      let isScale30 = false;
+
+      if (ACTIVE_SUBJECT_KEYS.includes(key)) {
+        const st = SUBJECT_STATS[key];
+        title = `PHỔ ĐIỂM THI THỬ TỐT NGHIỆP THPT MÔN ${st.meta.name.toUpperCase()} - LỚP 12C1`;
+        sideTitle = `THỐNG KÊ MÔN ${st.meta.name.toUpperCase()}`;
+        subTitle = `Biểu đồ phổ điểm thi thử THPT môn ${st.meta.name} - Lớp 12C1 (Sĩ số dự thi: ${st.n} học sinh)`;
+        entries = st.entries;
+      } else if (key === 'TONG_ALL') {
+        isScale30 = true;
+        title = `PHỔ TỔNG ĐIỂM CÁC MÔN DỰ THI - LỚP 12C1`;
+        sideTitle = `THỐNG KÊ TỔNG ĐIỂM`;
+        subTitle = `Phân bố tổng điểm các môn đã thi của 49 học sinh lớp 12C1`;
+        entries = STUDENTS.map(st => ({ st, val: st.tong })).sort((a, b) => a.val - b.val);
+      } else if (key === 'KHOI_A00') {
+        isScale30 = true;
+        title = `PHỔ ĐIỂM TỔ HỢP A00 (TOÁN - LÝ - HÓA) - LỚP 12C1`;
+        sideTitle = `THỐNG KÊ KHỐI A00`;
+        subTitle = `Phân bố tổng điểm 3 môn Toán + Vật lý + Hóa học (15 học sinh đủ 3 môn)`;
+        entries = STUDENTS
+          .filter(st => st.scores.TOAN !== null && st.scores.LY !== null && st.scores.HOA !== null)
+          .map(st => ({ st, val: Number((st.scores.TOAN + st.scores.LY + st.scores.HOA).toFixed(2)) }))
+          .sort((a, b) => a.val - b.val);
+      }
+
+      const vals = entries.map(e => e.val);
+      const n = vals.length;
+      const mean = vals.reduce((a, b) => a + b, 0) / n;
+      const mid = Math.floor(n / 2);
+      const median = n % 2 !== 0 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+      const std = Math.sqrt(vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n);
+      const minVal = vals[0];
+      const maxVal = vals[n - 1];
+      const maxStudents = entries.filter(e => e.val === maxVal).map(e => e.st);
+      const minStudents = entries.filter(e => e.val === minVal).map(e => e.st);
+
+      const passThreshold = isScale30 ? 15.0 : 5.0;
+      const highThreshold = isScale30 ? 24.0 : 8.0;
+      const abovePass = vals.filter(v => v >= passThreshold).length;
+      const belowPass = vals.filter(v => v < passThreshold).length;
+      const aboveHigh = vals.filter(v => v >= highThreshold).length;
+      const failCount = isScale30 ? vals.filter(v => v < 10.0).length : vals.filter(v => v <= 1.0).length;
+
+      // Tính bins cho biểu đồ cột
+      let binLabels = [];
+      let binCounts = [];
+      let modeLabel = '-';
+      let maxBinCount = 0;
+
+      if (!isScale30) {
+        // Thang 10 chia bước 0.25 điểm từ 0.00 đến 10.00 (41 mốc)
+        for (let s = 0; s <= 10.001; s += 0.25) {
+          const label = Number.isInteger(s) ? String(s) : s.toFixed(2).replace(/0$/, '');
+          binLabels.push(label);
+          binCounts.push(0);
+        }
+        vals.forEach(v => {
+          const idx = Math.min(40, Math.max(0, Math.round(v * 4)));
+          binCounts[idx]++;
+        });
+        binCounts.forEach((c, idx) => {
+          if (c > maxBinCount) {
+            maxBinCount = c;
+            modeLabel = `${(idx * 0.25).toFixed(2)} (${c} HS)`;
+          }
+        });
+      } else {
+        // Thang 30 chia bước 1.5 điểm từ 6 đến 30
+        const step = 1.5;
+        for (let s = 6; s < 30; s += step) {
+          binLabels.push(`${s}-${s + step}`);
+          binCounts.push(0);
+        }
+        vals.forEach(v => {
+          const idx = Math.min(binCounts.length - 1, Math.max(0, Math.floor((v - 6) / step)));
+          binCounts[idx]++;
+        });
+        binCounts.forEach((c, idx) => {
+          if (c > maxBinCount) {
+            maxBinCount = c;
+            modeLabel = `${binLabels[idx]} (${c} HS)`;
+          }
+        });
+      }
+
+      // Cập nhật tiêu đề
+      document.getElementById('distReportTitle').textContent = title;
+      document.getElementById('distReportBadge').textContent = `Sĩ số dự thi: ${n} học sinh`;
+      document.getElementById('distChartSubTitle').textContent = subTitle;
+      document.getElementById('distSideCardHeader').textContent = sideTitle;
+
+      // Render bảng tóm tắt bên phải (giống bảng xanh dương bên phải biểu đồ Bộ GD&ĐT)
+      const sideRows = [
+        ['Số thí sinh', `<strong>${n}</strong>`],
+        ['Điểm trung bình (ĐTB)', `<strong class="text-rose-600">${mean.toFixed(2)}</strong>`],
+        ['Trung vị', `<strong class="text-blue-700">${median.toFixed(2)}</strong>`],
+        ['Độ lệch chuẩn', `<strong>${std.toFixed(2)}</strong>`],
+        ['Mức đạt nhiều nhất', `<strong>${modeLabel}</strong>`],
+        [`Số bài ≥ ${passThreshold}`, `<strong class="text-emerald-700">${abovePass} (${((abovePass / n) * 100).toFixed(1)}%)</strong>`],
+        [`Số bài < ${passThreshold}`, `<strong class="text-rose-600">${belowPass} (${((belowPass / n) * 100).toFixed(1)}%)</strong>`],
+        ['Điểm cao nhất', `<strong class="text-blue-800">${maxVal.toFixed(2)}</strong>`],
+        ['Điểm thấp nhất', `<strong>${minVal.toFixed(2)}</strong>`]
+      ];
+
+      document.getElementById('distSideCardBody').innerHTML = sideRows.map(([k, v], i) => `
+        <tr class="${i % 2 === 0 ? 'bg-blue-50/70' : 'bg-white'}">
+          <td class="py-2.5 px-3.5 font-semibold text-slate-700">${k}</td>
+          <td class="py-2.5 px-3.5 text-right">${v}</td>
+        </tr>
+      `).join('');
+
+      // Render bảng chỉ số thống kê cơ bản bên dưới
+      const topNamesStr = maxStudents.map(s => s.ho_ten).join(', ');
+      const bottomNamesStr = minStudents.map(s => s.ho_ten).join(', ');
+      const detailRows = [
+        ['Số thí sinh dự thi', n, '100%', `Tổng số học sinh lớp 12C1 có điểm ở mục này`],
+        ['Điểm trung bình (ĐTB)', mean.toFixed(2), '—', mean >= passThreshold ? 'Mặt bằng chung đạt ngưỡng trung bình trở lên' : 'Mặt bằng chung còn thấp, cần tăng cường phụ đạo'],
+        ['Trung vị (Median)', median.toFixed(2), '50%', `50% số bài thi đạt từ ${median.toFixed(2)} điểm trở lên`],
+        ['Độ lệch chuẩn (Std Dev)', std.toFixed(2), '—', std >= 1.5 ? 'Phân hóa điểm số rộng giữa nhóm khá giỏi và nhóm yếu' : 'Mức độ phân tán điểm tương đối đồng đều'],
+        [`Thí sinh đạt điểm ≥ ${passThreshold}`, abovePass, `${((abovePass / n) * 100).toFixed(1)}%`, 'Đạt ngưỡng an toàn / trung bình trở lên'],
+        [`Thí sinh đạt điểm < ${passThreshold}`, belowPass, `${((belowPass / n) * 100).toFixed(1)}%`, 'Nhóm cần rà soát kiến thức cơ bản & bồi dưỡng bổ trợ'],
+        [`Thí sinh đạt mức Giỏi (≥ ${highThreshold})`, aboveHigh, `${((aboveHigh / n) * 100).toFixed(1)}%`, 'Nhóm học sinh mũi nhọn, có khả năng cạnh tranh xét tuyển ĐH'],
+        [isScale30 ? 'Thí sinh dưới 10.0 điểm' : 'Thí sinh điểm liệt (≤ 1.0)', failCount, `${((failCount / n) * 100).toFixed(1)}%`, failCount === 0 ? 'Không có bài thi rơi vào ngưỡng liệt' : 'Cảnh báo nguy cơ điểm liệt'],
+        ['Điểm cao nhất', maxVal.toFixed(2), '—', `Học sinh đạt cao nhất: ${topNamesStr}`],
+        ['Điểm thấp nhất', minVal.toFixed(2), '—', `Học sinh thấp nhất: ${bottomNamesStr}`]
+      ];
+
+      document.getElementById('distDetailTableBody').innerHTML = detailRows.map(([metric, val, pct, note], idx) => `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/80'}">
+          <td class="py-2.5 px-4 font-semibold text-slate-800">${metric}</td>
+          <td class="py-2.5 px-4 text-center font-extrabold text-[#0F294A]">${val}</td>
+          <td class="py-2.5 px-4 text-center font-semibold text-slate-600">${pct}</td>
+          <td class="py-2.5 px-4 text-slate-600">${note}</td>
+        </tr>
+      `).join('');
+
+      // Render Top 5 học sinh cao nhất của môn đang chọn
+      const top5 = [...entries].sort((a, b) => b.val - a.val || b.st.tb - a.st.tb).slice(0, 5);
+      document.getElementById('distTopStudentsGrid').innerHTML = top5.map((item, i) => `
+        <button
+          onclick="openStudentModal(${item.st.stt})"
+          class="text-left rounded-xl border border-slate-200 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/60 p-3 transition group"
+        >
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-extrabold text-blue-700">#${i + 1}</span>
+            <span class="rounded-md bg-emerald-100 text-emerald-800 font-extrabold px-2 py-0.5">${item.val.toFixed(2)} đ</span>
+          </div>
+          <p class="font-bold text-slate-900 text-xs sm:text-sm group-hover:text-blue-700 truncate">${item.st.ho_ten}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">SBD: ${item.st.sbd} • ĐTB: ${item.st.tb.toFixed(2)}</p>
+        </button>
+      `).join('');
+
+      // Vẽ biểu đồ phổ điểm chuẩn Bộ GD&ĐT
+      if (moetHistogramChartInstance) moetHistogramChartInstance.destroy();
+      const ctx = document.getElementById('moetHistogramChart').getContext('2d');
+      moetHistogramChartInstance = new Chart(ctx, {
+        type: 'bar',
+        plugins: [barTopLabelPlugin],
+        data: {
+          labels: binLabels,
+          datasets: [{
+            label: 'Số lượng thí sinh',
+            data: binCounts,
+            backgroundColor: '#1D70B8',
+            hoverBackgroundColor: '#0F294A',
+            borderRadius: 3,
+            barPercentage: 0.85,
+            categoryPercentage: 0.9
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: maxBinCount + 1,
+              ticks: { stepSize: 1, precision: 0, font: { size: 11 } },
+              title: { display: true, text: 'Số lượng thí sinh (HS)', font: { size: 12, weight: 'bold' }, color: '#334155' },
+              grid: { color: '#E2E8F0' }
+            },
+            x: {
+              ticks: {
+                autoSkip: false,
+                maxRotation: 45,
+                minRotation: 0,
+                font: { size: 10 },
+                callback: function (val, index) {
+                  if (isScale30) return binLabels[index];
+                  // Hiển thị nhãn rõ ràng ở các mốc nguyên và .5
+                  const score = index * 0.25;
+                  return score % 0.5 === 0 ? binLabels[index] : '';
+                }
+              },
+              title: { display: true, text: isScale30 ? 'Khoảng tổng điểm' : 'Điểm số (thang 10)', font: { size: 12, weight: 'bold' }, color: '#334155' },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => isScale30 ? `Khoảng điểm: ${items[0].label}` : `Mức điểm: ${items[0].label} điểm`,
+                label: (item) => `Số lượng: ${item.raw} học sinh`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================
+    // 7. TAB 3: TỔNG QUAN & ĐÁNH GIÁ NĂNG LỰC LỚP (DASHBOARD)
+    // =========================================================
+    let dashboardRendered = false;
+
+    function renderDashboardCharts() {
+      // Cập nhật KPI
+      const classAvg = STUDENTS.reduce((acc, s) => acc + s.tb, 0) / STUDENTS.length;
+      const totalAvg = STUDENTS.reduce((acc, s) => acc + s.tong, 0) / STUDENTS.length;
+      const gioiCount = STUDENTS.filter(s => s.rankKey === 'GIOI').length;
+      const khaCount = STUDENTS.filter(s => s.rankKey === 'KHA').length;
+      const tbCount = STUDENTS.filter(s => s.rankKey === 'TB').length;
+      const yeuCount = STUDENTS.filter(s => s.rankKey === 'YEU').length;
+      const under5Count = STUDENTS.filter(s => s.under5Subjects.length > 0).length;
+
+      document.getElementById('kpiClassAvg').textContent = classAvg.toFixed(2);
+      document.getElementById('kpiTotalAvg').textContent = `Tổng điểm TB: ${totalAvg.toFixed(2)} điểm`;
+      document.getElementById('kpiGoodRate').textContent = `${(((gioiCount + khaCount) / STUDENTS.length) * 100).toFixed(1)}%`;
+      document.getElementById('kpiGoodCount').textContent = `${gioiCount} Giỏi (2.0%) • ${khaCount} Khá (10.2%)`;
+      document.getElementById('kpiAlertCount').innerHTML = `${under5Count} <span class="text-sm font-semibold text-slate-500">HS</span>`;
+      document.getElementById('kpiWeakCount').textContent = `${yeuCount} HS xếp loại Yếu (ĐTB < 5.0)`;
+
+      // Bảng Top 10 xuất sắc
+      const top10 = [...STUDENTS].sort((a, b) => (b.tb - a.tb) || (b.tong - a.tong)).slice(0, 10);
+      document.getElementById('top10TableBody').innerHTML = top10.map(st => `
+        <tr class="hover:bg-emerald-50/50 transition">
+          <td class="py-2.5 px-3 text-center font-extrabold text-emerald-700">#${st.classRank}</td>
+          <td class="py-2.5 px-3">
+            <button onclick="openStudentModal(${st.stt})" class="font-bold text-slate-900 hover:text-blue-600 text-left">
+              ${st.ho_ten}
+            </button>
+          </td>
+          <td class="py-2.5 px-2 text-center text-xs font-semibold text-slate-600">${st.to_hop ?? '—'}</td>
+          <td class="py-2.5 px-2 text-center font-bold text-slate-800">${st.tong.toFixed(2)}</td>
+          <td class="py-2.5 px-3 text-center font-extrabold text-emerald-700">${st.tb.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      // Bảng cần phụ đạo khẩn cấp (ĐTB < 5.0)
+      const remedialList = STUDENTS.filter(s => s.rankKey === 'YEU').sort((a, b) => a.tb - b.tb);
+      document.getElementById('remedialBadgeCount').textContent = `${remedialList.length} HS`;
+      document.getElementById('remedialTableBody').innerHTML = remedialList.map(st => {
+        const weakBadges = st.under5Subjects.map(k => `
+          <span class="inline-block rounded bg-rose-100 text-rose-800 border border-rose-200 px-1.5 py-0.5 text-[11px] font-bold mr-1 mb-0.5">
+            ${SUBJECT_META[k].short}: ${st.scores[k]}
+          </span>
+        `).join('');
+        return `
+          <tr class="hover:bg-rose-50/50 transition">
+            <td class="py-2.5 px-3">
+              <button onclick="openStudentModal(${st.stt})" class="font-bold text-slate-900 hover:text-blue-600 text-left">
+                ${st.ho_ten}
+              </button>
+              <span class="block text-[11px] text-slate-400">SBD: ${st.sbd}</span>
+            </td>
+            <td class="py-2.5 px-2 text-center font-extrabold text-rose-600">${st.tb.toFixed(2)}</td>
+            <td class="py-2.5 px-3">${weakBadges}</td>
+          </tr>
+        `;
+      }).join('');
+
+      if (dashboardRendered) return;
+      dashboardRendered = true;
+
+      // Biểu đồ 1: So sánh Điểm TB, Trung vị, Cao nhất 6 môn
+      const subjLabels = ACTIVE_SUBJECT_KEYS.map(k => `${SUBJECT_META[k].short} (n=${SUBJECT_STATS[k].n})`);
+      new Chart(document.getElementById('subjectCompareChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: subjLabels,
+          datasets: [
+            {
+              label: 'Điểm TB',
+              data: ACTIVE_SUBJECT_KEYS.map(k => Number(SUBJECT_STATS[k].mean.toFixed(2))),
+              backgroundColor: '#2563EB',
+              borderRadius: 6
+            },
+            {
+              label: 'Trung vị',
+              data: ACTIVE_SUBJECT_KEYS.map(k => Number(SUBJECT_STATS[k].median.toFixed(2))),
+              backgroundColor: '#0EA5E9',
+              borderRadius: 6
+            },
+            {
+              label: 'Cao nhất',
+              data: ACTIVE_SUBJECT_KEYS.map(k => SUBJECT_STATS[k].maxVal),
+              backgroundColor: '#10B981',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 10, grid: { color: '#E2E8F0' } },
+            x: { grid: { display: false } }
+          },
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      // Biểu đồ 2: Cơ cấu xếp loại (Doughnut)
+      new Chart(document.getElementById('rankDoughnutChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: [
+            `Giỏi ≥ 8.0 (${gioiCount} HS)`,
+            `Khá 6.5–<8.0 (${khaCount} HS)`,
+            `Trung bình 5.0–<6.5 (${tbCount} HS)`,
+            `Yếu < 5.0 (${yeuCount} HS)`
+          ],
+          datasets: [{
+            data: [gioiCount, khaCount, tbCount, yeuCount],
+            backgroundColor: ['#10B981', '#2563EB', '#F59E0B', '#EF4444'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+        }
+      });
+
+      // Biểu đồ 3: Phân bố tổng điểm
+      const totalBins = ['< 12.0', '12.0 – < 15.0', '15.0 – < 18.0', '18.0 – < 21.0', '≥ 21.0'];
+      const totalCounts = [
+        STUDENTS.filter(s => s.tong < 12).length,
+        STUDENTS.filter(s => s.tong >= 12 && s.tong < 15).length,
+        STUDENTS.filter(s => s.tong >= 15 && s.tong < 18).length,
+        STUDENTS.filter(s => s.tong >= 18 && s.tong < 21).length,
+        STUDENTS.filter(s => s.tong >= 21).length
+      ];
+      new Chart(document.getElementById('totalScoreBarChart').getContext('2d'), {
+        type: 'bar',
+        plugins: [barTopLabelPlugin],
+        data: {
+          labels: totalBins,
+          datasets: [{
+            label: 'Số học sinh',
+            data: totalCounts,
+            backgroundColor: ['#EF4444', '#F59E0B', '#2563EB', '#0EA5E9', '#10B981'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          scales: {
+            y: { beginAtZero: true, suggestedMax: 23, grid: { color: '#E2E8F0' } },
+            x: { grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Biểu đồ 4: Thống kê theo mã tổ hợp
+      const toHopGroups = {};
+      STUDENTS.forEach(s => {
+        const key = s.to_hop !== null ? `TH ${s.to_hop}` : 'Chưa gắn';
+        if (!toHopGroups[key]) toHopGroups[key] = [];
+        toHopGroups[key].push(s.tb);
+      });
+      const thLabels = Object.keys(toHopGroups);
+      const thAvgs = thLabels.map(k => Number((toHopGroups[k].reduce((a, b) => a + b, 0) / toHopGroups[k].length).toFixed(2)));
+      const thCounts = thLabels.map(k => toHopGroups[k].length);
+
+      new Chart(document.getElementById('toHopBarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: thLabels.map((l, i) => `${l} (${thCounts[i]} HS)`),
+          datasets: [{
+            label: 'Điểm TB chung',
+            data: thAvgs,
+            backgroundColor: '#1E40AF',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 10, grid: { color: '#E2E8F0' } },
+            x: { grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // =========================================================
+    // 8. TAB 4: SO SÁNH 2 HỌC SINH & DỰ BÁO ĐIỂM THPT
+    // =========================================================
+    let compareChartInstance = null;
+
+    function initToolsDropdowns() {
+      const optionsHtml = STUDENTS.map(s => `<option value="${s.stt}">${s.stt}. ${s.ho_ten} (SBD: ${s.sbd} • ĐTB: ${s.tb.toFixed(2)})</option>`).join('');
+      const selA = document.getElementById('compareStudentA');
+      const selB = document.getElementById('compareStudentB');
+      const selSim = document.getElementById('simStudentSelect');
+
+      selA.innerHTML = optionsHtml;
+      selB.innerHTML = optionsHtml;
+      selA.value = '19'; // Vương Việt Huy
+      selB.value = '7';  // Trần Hải Đăng
+
+      selSim.innerHTML = `<option value="">-- Tự nhập điểm tự do --</option>` + optionsHtml;
+      selSim.value = '19';
+      loadStudentIntoSimulator();
+    }
+
+    function renderStudentComparison() {
+      const sttA = Number(document.getElementById('compareStudentA').value);
+      const sttB = Number(document.getElementById('compareStudentB').value);
+      const stA = STUDENTS.find(s => s.stt === sttA);
+      const stB = STUDENTS.find(s => s.stt === sttB);
+      if (!stA || !stB) return;
+
+      document.getElementById('compHeaderA').textContent = stA.ho_ten;
+      document.getElementById('compHeaderB').textContent = stB.ho_ten;
+
+      const rows = [
+        ['Thứ hạng lớp 12C1', `#${stA.classRank}`, `#${stB.classRank}`, stA.classRank === stB.classRank ? '0' : (stA.classRank < stB.classRank ? `A cao hơn ${stB.classRank - stA.classRank} bậc` : `B cao hơn ${stA.classRank - stB.classRank} bậc`)],
+        ['Điểm trung bình (ĐTB)', stA.tb.toFixed(2), stB.tb.toFixed(2), `${(stA.tb - stB.tb >= 0 ? '+' : '')}${(stA.tb - stB.tb).toFixed(2)}`],
+        ['Tổng điểm thi', stA.tong.toFixed(2), stB.tong.toFixed(2), `${(stA.tong - stB.tong >= 0 ? '+' : '')}${(stA.tong - stB.tong).toFixed(2)}`]
+      ];
+
+      ACTIVE_SUBJECT_KEYS.forEach(k => {
+        const va = stA.scores[k];
+        const vb = stB.scores[k];
+        let diffTxt = '—';
+        if (va !== null && vb !== null) {
+          const d = va - vb;
+          diffTxt = `${d >= 0 ? '+' : ''}${d.toFixed(2)}`;
+        }
+        rows.push([
+          SUBJECT_META[k].name,
+          va !== null ? va.toFixed(2) : '—',
+          vb !== null ? vb.toFixed(2) : '—',
+          diffTxt
+        ]);
+      });
+
+      document.getElementById('compareTableBody').innerHTML = rows.map(([label, aVal, bVal, diff], idx) => `
+        <tr class="${idx < 3 ? 'bg-blue-50/40 font-bold' : ''}">
+          <td class="py-2 px-3 font-semibold text-slate-700">${label}</td>
+          <td class="py-2 px-3 text-center font-bold text-blue-700">${aVal}</td>
+          <td class="py-2 px-3 text-center font-bold text-amber-700">${bVal}</td>
+          <td class="py-2 px-3 text-center text-xs font-semibold text-slate-600">${diff}</td>
+        </tr>
+      `).join('');
+
+      if (compareChartInstance) compareChartInstance.destroy();
+      const ctx = document.getElementById('compareStudentsChart').getContext('2d');
+      compareChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ACTIVE_SUBJECT_KEYS.map(k => SUBJECT_META[k].short),
+          datasets: [
+            {
+              label: stA.ho_ten,
+              data: ACTIVE_SUBJECT_KEYS.map(k => stA.scores[k] ?? 0),
+              backgroundColor: '#2563EB',
+              borderRadius: 6
+            },
+            {
+              label: stB.ho_ten,
+              data: ACTIVE_SUBJECT_KEYS.map(k => stB.scores[k] ?? 0),
+              backgroundColor: '#F59E0B',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 10, grid: { color: '#E2E8F0' } },
+            x: { grid: { display: false } }
+          },
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    // Công cụ mô phỏng & dự báo điểm tốt nghiệp / khối xét tuyển
+    function loadStudentIntoSimulator() {
+      const stt = Number(document.getElementById('simStudentSelect').value);
+      const st = STUDENTS.find(s => s.stt === stt);
+      ACTIVE_SUBJECT_KEYS.forEach(k => {
+        const el = document.getElementById(`sim_${k}`);
+        if (el) el.value = st && st.scores[k] !== null ? st.scores[k] : '';
+      });
+      calculateSimulation();
+    }
+
+    function getNumVal(id) {
+      const raw = document.getElementById(id).value;
+      if (raw === '' || raw === null) return null;
+      const num = parseFloat(raw);
+      return isNaN(num) ? null : num;
+    }
+
+    function calculateSimulation() {
+      const s = {
+        TOAN: getNumVal('sim_TOAN'),
+        VAN: getNumVal('sim_VAN'),
+        LY: getNumVal('sim_LY'),
+        HOA: getNumVal('sim_HOA'),
+        SINH: getNumVal('sim_SINH'),
+        SU: getNumVal('sim_SU'),
+        T_ANH: getNumVal('sim_T_ANH'),
+        HB: getNumVal('sim_HB')
+      };
+
+      // Lấy 2 môn tự chọn cao nhất trong Lý, Hóa, Sinh, Sử, T.Anh
+      const electives = [s.LY, s.HOA, s.SINH, s.SU, s.T_ANH].filter(v => v !== null).sort((a, b) => b - a);
+      const gradEl = document.getElementById('simGradScore');
+      const statusEl = document.getElementById('simGradStatus');
+      const detailEl = document.getElementById('simGradDetail');
+
+      if (s.TOAN !== null && s.VAN !== null && electives.length >= 2 && s.HB !== null) {
+        const fourSubjects = [s.TOAN, s.VAN, electives[0], electives[1]];
+        const examAvg = fourSubjects.reduce((a, b) => a + b, 0) / 4;
+        const gradScore = (examAvg + s.HB) / 2;
+        const hasFail = fourSubjects.some(v => v <= 1.0);
+        const passed = gradScore >= 5.0 && !hasFail;
+
+        gradEl.textContent = `${gradScore.toFixed(2)} đ`;
+        statusEl.textContent = passed ? 'ĐẠT TỐT NGHIỆP' : 'CHƯA ĐẠT';
+        statusEl.className = passed
+          ? 'rounded-xl bg-emerald-500/30 border border-emerald-300/40 px-3 py-1 text-xs font-extrabold text-emerald-100'
+          : 'rounded-xl bg-rose-500/30 border border-rose-300/40 px-3 py-1 text-xs font-extrabold text-rose-100';
+        detailEl.textContent = `ĐTB 4 môn thi: ${examAvg.toFixed(2)} • ĐTB Học bạ: ${s.HB.toFixed(2)}`;
+      } else {
+        gradEl.textContent = '--';
+        statusEl.textContent = 'Thiếu đầu điểm';
+        statusEl.className = 'rounded-xl bg-white/15 px-3 py-1 text-xs font-bold';
+        detailEl.textContent = 'Cần đủ điểm Toán, Văn, ít nhất 2 môn tự chọn và ĐTB học bạ.';
+      }
+
+      // Tính các khối xét tuyển ĐH
+      const combos = [
+        { code: 'A00', desc: 'Toán - Lý - Hóa', keys: ['TOAN', 'LY', 'HOA'] },
+        { code: 'A01', desc: 'Toán - Lý - Anh', keys: ['TOAN', 'LY', 'T_ANH'] },
+        { code: 'B00', desc: 'Toán - Hóa - Sinh', keys: ['TOAN', 'HOA', 'SINH'] },
+        { code: 'D01', desc: 'Toán - Văn - Anh', keys: ['TOAN', 'VAN', 'T_ANH'] },
+        { code: 'D07', desc: 'Toán - Hóa - Anh', keys: ['TOAN', 'HOA', 'T_ANH'] },
+        { code: 'C03', desc: 'Toán - Văn - Sử', keys: ['TOAN', 'VAN', 'SU'] }
+      ];
+
+      document.getElementById('simCombosList').innerHTML = combos.map(c => {
+        const vals = c.keys.map(k => s[k]);
+        const valid = vals.every(v => v !== null);
+        const sum = valid ? vals.reduce((a, b) => a + b, 0).toFixed(2) : '—';
+        return `
+          <div class="rounded-xl p-2.5 border ${valid ? 'bg-blue-50/70 border-blue-200' : 'bg-slate-50 border-slate-200/70 opacity-65'}">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-[#0F294A]">Khối ${c.code}</span>
+              <span class="font-extrabold ${valid ? 'text-blue-700 text-sm' : 'text-slate-400'}">${sum}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">${c.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 9. KHỞI TẠO ỨNG DỤNG
+    // =========================================================
+    function initAppOnce() {
+      if (appInitialized) return;
+      appInitialized = true;
+      applyFilters();
+      initSubjectSelectorBar();
+      initToolsDropdowns();
+    }
+
+    window.addEventListener('DOMContentLoaded', checkAuth);
+  </script>
+</body>
+</html>
